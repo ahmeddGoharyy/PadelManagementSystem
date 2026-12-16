@@ -1,0 +1,16 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function owner() {
+      return request.auth != null &&
+        firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.role == 'owner';
+    }
+    match /{folder}/{fileName} {
+      allow read: if request.auth != null && folder in ['equipment','categories'];
+      allow create, update: if owner() && folder in ['equipment','categories'] &&
+        request.resource.size < 5 * 1024 * 1024 &&
+        request.resource.contentType.matches('image/.*');
+      allow delete: if owner() && folder in ['equipment','categories'];
+    }
+  }
+}

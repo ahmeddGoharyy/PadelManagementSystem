@@ -1,0 +1,123 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isSelf(uid) { return signedIn() && request.auth.uid == uid; }
+    function isOwner() {
+      return signedIn() &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'owner';
+    }
+    function validUser(d, uid) {
+      return d.keys().hasAll(['uid','name','email','phone','birthdate','role']) &&
+        d.keys().hasOnly(['uid','name','email','phone','birthdate','role']) &&
+        d.uid == uid && d.name is string && d.name.size() > 0 &&
+        d.email is string && d.email == request.auth.token.email &&
+        d.phone is string && d.birthdate is int && d.birthdate >= -2208988800000 &&
+        d.birthdate <= request.time.toMillis() &&
+        d.role in ['player','owner'];
+    }
+    match /users/{uid} {
+      allow get: if isSelf(uid);
+      allow create: if isSelf(uid) && validUser(request.resource.data, uid) &&
+        request.resource.data.role == 'player';
+      allow update: if isSelf(uid) && validUser(request.resource.data, uid) &&
+        request.resource.data.role == resource.data.role;
+      allow list, delete: if false;
+    }
+
+    function validCategory(d, id) {
+      return d.keys().hasAll(['id','name','imageUrl']) &&
+        d.keys().hasOnly(['id','name','imageUrl']) &&
+        d.id == id && d.name is string && d.name.size() > 0 && d.imageUrl is string;
+    }
+    match /categories/{id} {
+      allow read: if signedIn();
+      allow create, update: if isOwner() && validCategory(request.resource.data, id);
+      allow delete: if isOwner();
+    }
+
+    function validEquipment(d, id) {
+      return d.keys().hasAll(['id','name','nameLower','categoryId','pricePerDay',
+        'availableQuantity','barcode','imageUrl']) &&
+        d.keys().hasOnly(['id','name','nameLower','categoryId','pricePerDay',
+        'availableQuantity','barcode','imageUrl','lastRentalId','lastRentalItemIndex']) &&
+        d.id == id && d.name is string && d.name.size() > 0 &&
+        d.nameLower is string && d.categoryId is string && d.categoryId.size() > 0 &&
+        d.pricePerDay is number && d.pricePerDay >= 0 &&
+        d.availableQuantity is int && d.availableQuantity >= 0 &&
+        d.barcode is string && d.imageUrl is string &&
+        exists(/databases/$(database)/documents/categories/$(d.categoryId));
+    }
+
+    // Each stock decrement must reference a rental created in the SAME transaction.
+    function stockMatchesRental(id) {
+      let d = request.resource.data;
+      let rid = d.lastRentalId;
+      let idx = d.lastRentalItemIndex;
+      let rental = getAfter(/databases/$(database)/documents/rentals/$(rid)).data;
+      return d.diff(resource.data).affectedKeys().hasOnly(
+          ['availableQuantity','lastRentalId','lastRentalItemIndex']) &&
+        rid is string && idx is int && idx >= 0 && idx < rental.items.size() &&
+        !exists(/databases/$(database)/documents/rentals/$(rid)) &&
+        rental.userId == request.auth.uid && rental.status == 'rented' &&
+        rental.items[idx].equipmentId == id && rental.items[idx].qty is int &&
+        rental.items[idx].qty > 0 && d.availableQuantity is int &&
+        d.availableQuantity >= 0 &&
+        d.availableQuantity == resource.data.availableQuantity - rental.items[idx].qty;
+    }
+    match /equipment/{id} {
+      allow read: if signedIn();
+      allow create: if isOwner() && validEquipment(request.resource.data, id);
+      allow update: if (signedIn() && request.resource.data.keys().hasAll(['lastRentalId','lastRentalItemIndex']) && stockMatchesRental(id)) ||
+        (isOwner() && validEquipment(request.resource.data, id));
+      allow delete: if isOwner();
+    }
+
+    function validItem(item, idx, rentalId) {
+      let before = get(/databases/$(database)/documents/equipment/$(item.equipmentId)).data;
+      let after = getAfter(/databases/$(database)/documents/equipment/$(item.equipmentId)).data;
+      return item.keys().hasAll(['equipmentId','name','qty','pricePerDay']) &&
+        item.keys().hasOnly(['equipmentId','name','qty','pricePerDay']) &&
+        item.equipmentId is string && item.name == before.name &&
+        item.qty is int && item.qty > 0 &&
+        item.pricePerDay == before.pricePerDay &&
+        after.availableQuantity == before.availableQuantity - item.qty &&
+        after.availableQuantity >= 0 &&
+        after.lastRentalId == rentalId && after.lastRentalItemIndex == idx;
+    }
+    function lineCost(items, idx) {
+      return items.size() > idx ? items[idx].qty * items[idx].pricePerDay : 0;
+    }
+    function validRental(d, id) {
+      let cost = (lineCost(d.items, 0) + lineCost(d.items, 1) +
+        lineCost(d.items, 2) + lineCost(d.items, 3)) * d.days;
+      return d.keys().hasAll(['id','userId','items','days','totalCost','status','rentDate','returnDate']) &&
+        d.keys().hasOnly(['id','userId','items','days','totalCost','status','rentDate','returnDate']) &&
+        d.id == id && d.userId == request.auth.uid &&
+        d.status == 'rented' && d.returnDate == null &&
+        d.rentDate is int && d.rentDate <= request.time.toMillis() + 60000 &&
+        d.rentDate >= request.time.toMillis() - 60000 &&
+        d.days is int && d.days > 0 && d.days <= 365 &&
+        d.items is list && d.items.size() >= 1 && d.items.size() <= 4 &&
+        validItem(d.items[0], 0, id) &&
+        (d.items.size() < 2 || validItem(d.items[1], 1, id)) &&
+        (d.items.size() < 3 || validItem(d.items[2], 2, id)) &&
+        (d.items.size() < 4 || validItem(d.items[3], 3, id)) &&
+        d.totalCost is number && d.totalCost >= 0 &&
+        d.totalCost >= cost - 0.005 && d.totalCost <= cost + 0.005;
+    }
+    match /rentals/{id} {
+      allow read: if signedIn() && (resource.data.userId == request.auth.uid || isOwner());
+      allow create: if signedIn() && validRental(request.resource.data, id);
+      // Owners perform the stock restoration and return status in one transaction.
+      allow update: if isOwner() && resource.data.status == 'rented' &&
+        request.resource.data.status == 'returned' &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','returnDate']) &&
+        request.resource.data.returnDate is int &&
+        request.resource.data.returnDate >= resource.data.rentDate &&
+        request.resource.data.returnDate <= request.time.toMillis() + 60000;
+      allow delete: if false;
+    }
+    match /{document=**} { allow read, write: if false; }
+  }
+}

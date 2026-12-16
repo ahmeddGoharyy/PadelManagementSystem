@@ -1,0 +1,7 @@
+{
+  "indexes": [
+    {"collectionGroup":"equipment","queryScope":"COLLECTION","fields":[{"fieldPath":"categoryId","order":"ASCENDING"},{"fieldPath":"nameLower","order":"ASCENDING"}]},
+    {"collectionGroup":"rentals","queryScope":"COLLECTION","fields":[{"fieldPath":"userId","order":"ASCENDING"},{"fieldPath":"rentDate","order":"DESCENDING"}]}
+  ],
+  "fieldOverrides":[]
+}
