@@ -35,6 +35,9 @@
         <activity
             android:name=".ui.player.category.CategoryProductsActivity"
             android:exported="false" />
+        <activity
+            android:name=".ui.player.product.ProductDetailsActivity"
+            android:exported="false" />
 
     </application>
 

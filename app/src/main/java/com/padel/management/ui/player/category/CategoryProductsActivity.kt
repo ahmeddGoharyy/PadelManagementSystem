@@ -18,6 +18,7 @@ import com.padel.management.ui.player.EquipmentAdapter
 import com.padel.management.ui.player.UiState
 import com.padel.management.ui.player.applySystemBarInsets
 import com.padel.management.ui.player.messageRes
+import com.padel.management.ui.player.product.ProductDetailsActivity
 
 /** The products in one category, with a quick "Add to cart" on each. */
 class CategoryProductsActivity : AppCompatActivity() {
@@ -74,6 +75,6 @@ class CategoryProductsActivity : AppCompatActivity() {
     }
 
     private fun openProduct(equipment: Equipment) {
-        // Opens the product details screen (Task 4).
+        startActivity(ProductDetailsActivity.intent(this, equipment.id))
     }
 }

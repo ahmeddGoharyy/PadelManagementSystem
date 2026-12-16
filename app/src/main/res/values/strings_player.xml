@@ -25,4 +25,21 @@
     <!-- Category products -->
     <string name="player_empty_products">No products in this category yet</string>
     <string name="player_error_products">Could not load products</string>
+
+    <!-- Product details -->
+    <string name="player_product_title">Product</string>
+    <string name="player_product_not_found">This product is no longer available</string>
+    <string name="player_barcode">Barcode: %1$s</string>
+    <string name="player_quantity">Quantity</string>
+    <string name="player_minus">−</string>
+    <string name="player_plus">+</string>
+    <string name="player_decrease">Decrease quantity</string>
+    <string name="player_increase">Increase quantity</string>
+    <string name="player_cost_per_day">%1$s per day</string>
+    <string name="player_all_in_cart">All available units are already in your cart</string>
+    <string name="player_add_to_cart">Add to cart</string>
+    <plurals name="player_added_quantity">
+        <item quantity="one">%1$d × %2$s added to cart</item>
+        <item quantity="other">%1$d × %2$s added to cart</item>
+    </plurals>
 </resources>
