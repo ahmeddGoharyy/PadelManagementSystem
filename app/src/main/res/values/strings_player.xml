@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Player screens (M3). Kept apart from strings.xml to avoid merge conflicts. -->
+<resources>
+    <string name="player_retry">Retry</string>
+
+    <!-- Home -->
+    <string name="player_home_title">Padel Rental</string>
+    <string name="player_home_subtitle">Choose a category</string>
+    <string name="player_empty_categories">No categories yet</string>
+    <string name="player_error_categories">Could not load categories</string>
+</resources>

@@ -28,6 +28,11 @@
             </intent-filter>
         </activity>
 
+        <!-- Player (M3) -->
+        <activity
+            android:name=".ui.player.home.HomeActivity"
+            android:exported="false" />
+
     </application>
 
 </manifest>
