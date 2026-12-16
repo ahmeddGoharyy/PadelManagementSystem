@@ -8,3 +8,10 @@ local.properties
 .externalNativeBuild
 .cxx
 .kotlin
+
+# Local Firebase configuration and tooling
+/app/google-services.json
+/firebase/node_modules/
+.firebase/
+firebase-debug.log*
+firestore-debug.log*

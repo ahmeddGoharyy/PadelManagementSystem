@@ -8,5 +8,7 @@ data class Equipment(
     val pricePerDay: Double = 0.0,
     val availableQuantity: Int = 0,
     val barcode: String = "",
-    val imageUrl: String = ""
+    val imageUrl: String = "",
+    val lastRentalId: String = "",
+    val lastRentalItemIndex: Int = -1
 )
