@@ -1,0 +1,16 @@
+{
+  "categories": {
+    "rackets":{"id":"rackets","name":"Padel Rackets","imageUrl":""},
+    "balls":{"id":"balls","name":"Balls","imageUrl":""},
+    "shoes":{"id":"shoes","name":"Shoes","imageUrl":""},
+    "bags":{"id":"bags","name":"Bags","imageUrl":""},
+    "accessories":{"id":"accessories","name":"Accessories","imageUrl":""}
+  },
+  "equipment": {
+    "racket-01":{"id":"racket-01","name":"Control Racket","nameLower":"control racket","categoryId":"rackets","pricePerDay":100.0,"availableQuantity":8,"barcode":"2000000000015","imageUrl":""},
+    "balls-01":{"id":"balls-01","name":"Padel Ball Set","nameLower":"padel ball set","categoryId":"balls","pricePerDay":30.0,"availableQuantity":20,"barcode":"2000000000022","imageUrl":""},
+    "shoes-01":{"id":"shoes-01","name":"Court Shoes","nameLower":"court shoes","categoryId":"shoes","pricePerDay":75.0,"availableQuantity":10,"barcode":"2000000000039","imageUrl":""},
+    "bag-01":{"id":"bag-01","name":"Equipment Bag","nameLower":"equipment bag","categoryId":"bags","pricePerDay":50.0,"availableQuantity":6,"barcode":"2000000000046","imageUrl":""},
+    "grip-01":{"id":"grip-01","name":"Racket Grip","nameLower":"racket grip","categoryId":"accessories","pricePerDay":15.0,"availableQuantity":15,"barcode":"2000000000053","imageUrl":""}
+  }
+}
