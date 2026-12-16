@@ -2,10 +2,27 @@
 <!-- Player screens (M3). Kept apart from strings.xml to avoid merge conflicts. -->
 <resources>
     <string name="player_retry">Retry</string>
+    <string name="player_back">Back</string>
+    <string name="player_add">Add</string>
+    <string name="player_price_per_day">%1$s / day</string>
+    <string name="player_available">%1$d available</string>
+    <string name="player_out_of_stock">Out of stock</string>
+    <string name="player_in_cart">%1$d in cart</string>
+    <string name="player_added_to_cart">%1$s added to cart</string>
+
+    <!-- Cart errors -->
+    <string name="player_cart_error_quantity">Quantity must be at least 1</string>
+    <string name="player_cart_error_stock">Not enough items in stock</string>
+    <string name="player_cart_error_products">A rental can include up to 4 different products</string>
+    <string name="player_cart_error_days">Rental days must be between 1 and 365</string>
 
     <!-- Home -->
     <string name="player_home_title">Padel Rental</string>
     <string name="player_home_subtitle">Choose a category</string>
     <string name="player_empty_categories">No categories yet</string>
     <string name="player_error_categories">Could not load categories</string>
+
+    <!-- Category products -->
+    <string name="player_empty_products">No products in this category yet</string>
+    <string name="player_error_products">Could not load products</string>
 </resources>

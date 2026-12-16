@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Player screens (M3). Kept apart from colors.xml to avoid merge conflicts. -->
+<resources>
+    <color name="player_error">#FFC62828</color>
+    <color name="player_accent">#FFE65100</color>
+</resources>

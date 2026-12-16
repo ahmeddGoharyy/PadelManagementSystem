@@ -9,6 +9,7 @@ import androidx.recyclerview.widget.GridLayoutManager
 import com.padel.management.R
 import com.padel.management.data.model.Category
 import com.padel.management.databinding.ActivityHomeBinding
+import com.padel.management.ui.player.category.CategoryProductsActivity
 import com.padel.management.ui.player.UiState
 import com.padel.management.ui.player.applySystemBarInsets
 
@@ -47,6 +48,6 @@ class HomeActivity : AppCompatActivity() {
     }
 
     private fun openCategory(category: Category) {
-        // Opens the category's product list (Task 3).
+        startActivity(CategoryProductsActivity.intent(this, category))
     }
 }

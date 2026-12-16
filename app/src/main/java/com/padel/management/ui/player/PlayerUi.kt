@@ -1,9 +1,13 @@
 package com.padel.management.ui.player
 
 import android.view.View
+import androidx.annotation.StringRes
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
+import com.padel.management.R
+import com.padel.management.data.model.CartError
+import java.util.Locale
 
 /** State of a screen that loads data from Firestore. */
 sealed class UiState<out T> {
@@ -25,5 +29,32 @@ fun applySystemBarInsets(root: View, top: View?, bottom: View?) {
         top?.updatePadding(top = topStart + bars.top)
         bottom?.updatePadding(bottom = bottomStart + bars.bottom)
         insets
+    }
+}
+
+/** Prices are stored in EGP (see firebase/README.md). */
+fun formatPrice(amount: Double): String = String.format(Locale.US, "EGP %,.2f", amount)
+
+@StringRes
+fun CartError.messageRes(): Int = when (this) {
+    CartError.INVALID_QUANTITY -> R.string.player_cart_error_quantity
+    CartError.OUT_OF_STOCK -> R.string.player_cart_error_stock
+    CartError.TOO_MANY_PRODUCTS -> R.string.player_cart_error_products
+    CartError.INVALID_DAYS -> R.string.player_cart_error_days
+}
+
+/**
+ * Categories and equipment have no uploaded images (Storage needs a paid plan),
+ * so each one gets an emoji from its category id or name.
+ */
+fun categoryIcon(categoryIdOrName: String): String {
+    val key = categoryIdOrName.lowercase()
+    return when {
+        "racket" in key -> "\uD83C\uDFBE"    // 🎾
+        "ball" in key -> "\uD83E\uDD4E"      // 🥎
+        "shoe" in key -> "\uD83D\uDC5F"      // 👟
+        "bag" in key -> "\uD83C\uDF92"       // 🎒
+        "access" in key -> "\uD83E\uDDE2"    // 🧢
+        else -> categoryIdOrName.take(1).uppercase()
     }
 }
