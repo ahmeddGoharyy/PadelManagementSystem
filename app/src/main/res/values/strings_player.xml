@@ -42,4 +42,28 @@
         <item quantity="one">%1$d × %2$s added to cart</item>
         <item quantity="other">%1$d × %2$s added to cart</item>
     </plurals>
+
+    <!-- Cart -->
+    <string name="player_cart_title">Cart</string>
+    <string name="player_cart_button">Cart (%1$d)</string>
+    <string name="player_view_cart">View cart</string>
+    <string name="player_cart_empty">Your cart is empty</string>
+    <string name="player_browse_equipment">Browse equipment</string>
+    <string name="player_remove">Remove from cart</string>
+    <string name="player_removed_from_cart">%1$s removed</string>
+    <string name="player_undo">Undo</string>
+    <string name="player_rental_days">Rental days</string>
+    <string name="player_decrease_days">Fewer days</string>
+    <string name="player_increase_days">More days</string>
+    <string name="player_per_day_label">Cost per day</string>
+    <string name="player_days_label">Days</string>
+    <string name="player_total_label">Total</string>
+    <plurals name="player_cart_units">
+        <item quantity="one">%1$d item</item>
+        <item quantity="other">%1$d items</item>
+    </plurals>
+    <plurals name="player_days">
+        <item quantity="one">× %1$d day</item>
+        <item quantity="other">× %1$d days</item>
+    </plurals>
 </resources>

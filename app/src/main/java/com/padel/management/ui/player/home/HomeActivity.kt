@@ -8,9 +8,11 @@ import androidx.core.view.isVisible
 import androidx.recyclerview.widget.GridLayoutManager
 import com.padel.management.R
 import com.padel.management.data.model.Category
+import com.padel.management.data.repository.CartRepository
 import com.padel.management.databinding.ActivityHomeBinding
 import com.padel.management.ui.player.category.CategoryProductsActivity
 import com.padel.management.ui.player.UiState
+import com.padel.management.ui.player.cart.CartActivity
 import com.padel.management.ui.player.applySystemBarInsets
 
 /** Player home: the equipment categories (Rackets, Balls, Shoes, ...). */
@@ -26,13 +28,14 @@ class HomeActivity : AppCompatActivity() {
         binding = ActivityHomeBinding.inflate(layoutInflater)
         setContentView(binding.root)
         setSupportActionBar(binding.toolbar)
-        applySystemBarInsets(binding.root, top = binding.appBar, bottom = binding.rvCategories)
+        applySystemBarInsets(binding.root, top = binding.appBar, bottom = binding.rvCategories, floating = binding.fabCart)
 
         binding.rvCategories.layoutManager = GridLayoutManager(this, 2)
         binding.rvCategories.adapter = adapter
         binding.btnRetry.setOnClickListener { viewModel.loadCategories() }
 
         viewModel.categories.observe(this, ::render)
+        bindCartButton()
     }
 
     private fun render(state: UiState<List<Category>>) {
@@ -44,6 +47,15 @@ class HomeActivity : AppCompatActivity() {
             is UiState.Success -> adapter.submitList(state.data)
             is UiState.Error -> binding.tvError.text = state.message ?: getString(R.string.player_error_categories)
             UiState.Loading -> Unit
+        }
+    }
+
+    /** Shows "Cart (n)" while the cart has items; tapping it opens the cart. */
+    private fun bindCartButton() {
+        binding.fabCart.setOnClickListener { startActivity(CartActivity.intent(this)) }
+        CartRepository.cart.observe(this) { cart ->
+            binding.fabCart.isVisible = !cart.isEmpty
+            binding.fabCart.text = getString(R.string.player_cart_button, cart.totalUnits)
         }
     }
 

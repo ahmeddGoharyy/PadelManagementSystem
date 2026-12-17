@@ -15,6 +15,7 @@ import com.padel.management.data.repository.CartRepository
 import com.padel.management.databinding.ActivityProductDetailsBinding
 import com.padel.management.ui.player.UiState
 import com.padel.management.ui.player.applySystemBarInsets
+import com.padel.management.ui.player.cart.CartActivity
 import com.padel.management.ui.player.categoryIcon
 import com.padel.management.ui.player.formatPrice
 import com.padel.management.ui.player.messageRes
@@ -108,8 +109,13 @@ class ProductDetailsActivity : AppCompatActivity() {
         val name = (viewModel.product.value as? UiState.Success)?.data?.name.orEmpty()
         val quantity = viewModel.quantity.value ?: 1
         val error = viewModel.addToCart()
-        val message = if (error == null) resources.getQuantityString(R.plurals.player_added_quantity, quantity, quantity, name)
-        else getString(error.messageRes())
-        Snackbar.make(binding.root, message, Snackbar.LENGTH_SHORT).show()
+        if (error != null) {
+            Snackbar.make(binding.root, error.messageRes(), Snackbar.LENGTH_SHORT).show()
+            return
+        }
+        val message = resources.getQuantityString(R.plurals.player_added_quantity, quantity, quantity, name)
+        Snackbar.make(binding.root, message, Snackbar.LENGTH_LONG)
+            .setAction(R.string.player_view_cart) { startActivity(CartActivity.intent(this)) }
+            .show()
     }
 }

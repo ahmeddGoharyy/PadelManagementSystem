@@ -16,6 +16,7 @@ import com.padel.management.data.repository.CartRepository
 import com.padel.management.databinding.ActivityCategoryProductsBinding
 import com.padel.management.ui.player.EquipmentAdapter
 import com.padel.management.ui.player.UiState
+import com.padel.management.ui.player.cart.CartActivity
 import com.padel.management.ui.player.applySystemBarInsets
 import com.padel.management.ui.player.messageRes
 import com.padel.management.ui.player.product.ProductDetailsActivity
@@ -42,7 +43,7 @@ class CategoryProductsActivity : AppCompatActivity() {
         enableEdgeToEdge()
         binding = ActivityCategoryProductsBinding.inflate(layoutInflater)
         setContentView(binding.root)
-        applySystemBarInsets(binding.root, top = binding.appBar, bottom = binding.rvProducts)
+        applySystemBarInsets(binding.root, top = binding.appBar, bottom = binding.rvProducts, floating = binding.fabCart)
 
         binding.toolbar.title = intent.getStringExtra(EXTRA_CATEGORY_NAME)
         binding.toolbar.setNavigationOnClickListener { finish() }
@@ -53,6 +54,7 @@ class CategoryProductsActivity : AppCompatActivity() {
 
         viewModel.products.observe(this, ::render)
         CartRepository.cart.observe(this) { adapter.setCartQuantities(it.toQuantities()) }
+        bindCartButton()
     }
 
     private fun render(state: UiState<List<Equipment>>) {
@@ -71,7 +73,18 @@ class CategoryProductsActivity : AppCompatActivity() {
         val error = CartRepository.add(equipment, 1)
         val message = if (error == null) getString(R.string.player_added_to_cart, equipment.name)
         else getString(error.messageRes())
-        Snackbar.make(binding.root, message, Snackbar.LENGTH_SHORT).show()
+        Snackbar.make(binding.root, message, Snackbar.LENGTH_SHORT)
+            .setAnchorView(binding.fabCart)
+            .show()
+    }
+
+    /** Shows "Cart (n)" while the cart has items; tapping it opens the cart. */
+    private fun bindCartButton() {
+        binding.fabCart.setOnClickListener { startActivity(CartActivity.intent(this)) }
+        CartRepository.cart.observe(this) { cart ->
+            binding.fabCart.isVisible = !cart.isEmpty
+            binding.fabCart.text = getString(R.string.player_cart_button, cart.totalUnits)
+        }
     }
 
     private fun openProduct(equipment: Equipment) {

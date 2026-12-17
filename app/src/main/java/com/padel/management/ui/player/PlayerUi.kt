@@ -1,9 +1,11 @@
 package com.padel.management.ui.player
 
 import android.view.View
+import android.view.ViewGroup
 import androidx.annotation.StringRes
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
 import com.padel.management.R
 import com.padel.management.data.model.CartError
@@ -20,14 +22,17 @@ sealed class UiState<out T> {
 /**
  * The app draws edge-to-edge (target SDK 35+). Pads [top] below the status bar
  * and [bottom] above the navigation bar, keeping each view's own padding.
+ * [floating] (e.g. a floating button) gets a larger bottom margin instead.
  */
-fun applySystemBarInsets(root: View, top: View?, bottom: View?) {
+fun applySystemBarInsets(root: View, top: View?, bottom: View?, floating: View? = null) {
     val topStart = top?.paddingTop ?: 0
     val bottomStart = bottom?.paddingBottom ?: 0
+    val floatingStart = (floating?.layoutParams as? ViewGroup.MarginLayoutParams)?.bottomMargin ?: 0
     ViewCompat.setOnApplyWindowInsetsListener(root) { _, insets ->
         val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
         top?.updatePadding(top = topStart + bars.top)
         bottom?.updatePadding(bottom = bottomStart + bars.bottom)
+        floating?.updateLayoutParams<ViewGroup.MarginLayoutParams> { bottomMargin = floatingStart + bars.bottom }
         insets
     }
 }

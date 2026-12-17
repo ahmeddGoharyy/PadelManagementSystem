@@ -38,6 +38,9 @@
         <activity
             android:name=".ui.player.product.ProductDetailsActivity"
             android:exported="false" />
+        <activity
+            android:name=".ui.player.cart.CartActivity"
+            android:exported="false" />
 
     </application>
 
