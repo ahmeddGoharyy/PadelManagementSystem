@@ -4,6 +4,9 @@
     <string name="auth_email">Email</string>
     <string name="auth_password">Password</string>
 
+    <!-- Splash -->
+    <string name="auth_splash_tagline">Equipment rental &amp; management</string>
+
     <!-- Login -->
     <string name="auth_login">Log in</string>
     <string name="auth_login_subtitle">Rent padel equipment in a few taps</string>
