@@ -28,6 +28,12 @@
             </intent-filter>
         </activity>
 
+        <!-- Auth (M2) -->
+        <activity
+            android:name=".ui.auth.login.LoginActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
         <!-- Owner (M5) -->
         <activity
             android:name=".ui.owner.dashboard.OwnerDashboardActivity"

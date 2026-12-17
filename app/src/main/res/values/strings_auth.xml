@@ -1,6 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Auth screens (M2). Kept apart from strings.xml to avoid merge conflicts. -->
 <resources>
+    <string name="auth_email">Email</string>
+    <string name="auth_password">Password</string>
+
+    <!-- Login -->
+    <string name="auth_login">Log in</string>
+    <string name="auth_login_subtitle">Rent padel equipment in a few taps</string>
+    <string name="auth_remember_me">Remember me</string>
+
+    <!-- Input errors -->
+    <string name="auth_error_email">Enter a valid email</string>
+    <string name="auth_error_password">Password must be at least %1$d characters</string>
+
+    <!-- Firebase errors -->
+    <string name="auth_error_wrong_credentials">Wrong email or password</string>
+    <string name="auth_error_email_in_use">An account with this email already exists</string>
+    <string name="auth_error_weak_password">Password is too weak</string>
+    <string name="auth_error_too_many_requests">Too many attempts, try again later</string>
+    <string name="auth_error_network">No internet connection</string>
+    <string name="auth_error_generic">Something went wrong, please try again</string>
+
     <!-- Owner dashboard placeholder (M5 replaces it) -->
     <string name="auth_owner_dashboard">Owner Dashboard</string>
     <string name="auth_owner_placeholder">Owner tools are coming soon.</string>
