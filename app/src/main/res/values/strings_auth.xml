@@ -8,10 +8,26 @@
     <string name="auth_login">Log in</string>
     <string name="auth_login_subtitle">Rent padel equipment in a few taps</string>
     <string name="auth_remember_me">Remember me</string>
+    <string name="auth_no_account">Don\'t have an account?</string>
+
+    <!-- Sign up -->
+    <string name="auth_sign_up">Sign up</string>
+    <string name="auth_sign_up_title">Create account</string>
+    <string name="auth_sign_up_subtitle">Join to start renting equipment</string>
+    <string name="auth_name">Full name</string>
+    <string name="auth_phone">Phone number</string>
+    <string name="auth_birthdate">Birthdate</string>
+    <string name="auth_birthdate_picker_title">Select your birthdate</string>
+    <string name="auth_confirm_password">Confirm password</string>
+    <string name="auth_have_account">Already have an account?</string>
 
     <!-- Input errors -->
     <string name="auth_error_email">Enter a valid email</string>
     <string name="auth_error_password">Password must be at least %1$d characters</string>
+    <string name="auth_error_name">Enter your name</string>
+    <string name="auth_error_phone">Enter a valid phone number</string>
+    <string name="auth_error_birthdate">Pick your birthdate</string>
+    <string name="auth_error_password_match">Passwords do not match</string>
 
     <!-- Firebase errors -->
     <string name="auth_error_wrong_credentials">Wrong email or password</string>

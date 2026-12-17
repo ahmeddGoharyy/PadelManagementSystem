@@ -16,6 +16,7 @@ import com.padel.management.databinding.ActivityLoginBinding
 import com.padel.management.ui.auth.AuthState
 import com.padel.management.ui.auth.AuthValidator
 import com.padel.management.ui.auth.homeIntentFor
+import com.padel.management.ui.auth.signup.SignUpActivity
 import com.padel.management.ui.player.applySystemBarInsets
 
 class LoginActivity : AppCompatActivity() {
@@ -42,6 +43,7 @@ class LoginActivity : AppCompatActivity() {
         }
 
         binding.btnLogin.setOnClickListener { attemptLogin() }
+        binding.btnGoToSignUp.setOnClickListener { startActivity(SignUpActivity.intent(this)) }
         binding.etPassword.setOnEditorActionListener { _, actionId, _ ->
             if (actionId == EditorInfo.IME_ACTION_DONE) attemptLogin()
             false

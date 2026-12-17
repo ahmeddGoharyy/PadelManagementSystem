@@ -33,6 +33,10 @@
             android:name=".ui.auth.login.LoginActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".ui.auth.signup.SignUpActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
 
         <!-- Owner (M5) -->
         <activity

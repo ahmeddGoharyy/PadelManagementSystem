@@ -98,5 +98,26 @@
             android:layout_marginTop="16dp"
             android:visibility="gone" />
 
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="8dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/auth_no_account" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnGoToSignUp"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/auth_sign_up" />
+        </LinearLayout>
+
     </LinearLayout>
 </ScrollView>
