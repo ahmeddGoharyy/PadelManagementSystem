@@ -8,7 +8,7 @@ local.properties
 .externalNativeBuild
 .cxx
 .kotlin
-
+CLAUDE.md
 # Local Firebase configuration and tooling
 /app/google-services.json
 /firebase/node_modules/

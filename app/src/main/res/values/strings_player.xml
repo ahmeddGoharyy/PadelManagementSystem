@@ -17,7 +17,7 @@
     <string name="player_cart_error_days">Rental days must be between 1 and 365</string>
 
     <!-- Home -->
-    <string name="player_home_title">Padel Rental</string>
+    <string name="player_home_title">Padel Ace</string>
     <string name="player_home_subtitle">Choose a category</string>
     <string name="player_empty_categories">No categories yet</string>
     <string name="player_error_categories">Could not load categories</string>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Android 12+ shows its own splash first; keep it black so the logo is visible. -->
+    <style name="Theme.PadelManagementSystem.Splash" parent="Theme.PadelManagementSystem">
+        <item name="android:windowBackground">@color/primary</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowSplashScreenBackground">@color/primary</item>
+    </style>
+</resources>
