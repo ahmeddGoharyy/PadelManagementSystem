@@ -21,6 +21,15 @@
     <string name="auth_confirm_password">Confirm password</string>
     <string name="auth_have_account">Already have an account?</string>
 
+    <!-- Forgot password -->
+    <string name="auth_forgot_password">Forgot password?</string>
+    <string name="auth_forgot_password_title">Reset password</string>
+    <string name="auth_forgot_password_hint">Enter your account email and we\'ll send you a link to set a new password.</string>
+    <string name="auth_send_reset_link">Send reset link</string>
+    <string name="auth_reset_sent">If an account exists for %1$s, a reset link is on its way. Check your inbox and spam folder.</string>
+    <string name="auth_back_to_login">Back to login</string>
+    <string name="auth_back">Back</string>
+
     <!-- Input errors -->
     <string name="auth_error_email">Enter a valid email</string>
     <string name="auth_error_password">Password must be at least %1$d characters</string>

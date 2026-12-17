@@ -81,6 +81,13 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:text="@string/auth_remember_me" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnForgotPassword"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/auth_forgot_password" />
         </LinearLayout>
 
         <com.google.android.material.button.MaterialButton
