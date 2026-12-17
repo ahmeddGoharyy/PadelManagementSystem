@@ -28,6 +28,11 @@
             </intent-filter>
         </activity>
 
+        <!-- Owner (M5) -->
+        <activity
+            android:name=".ui.owner.dashboard.OwnerDashboardActivity"
+            android:exported="false" />
+
         <!-- Player (M3) -->
         <activity
             android:name=".ui.player.home.HomeActivity"
