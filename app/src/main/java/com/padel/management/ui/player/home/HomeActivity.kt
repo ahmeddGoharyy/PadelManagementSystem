@@ -1,6 +1,8 @@
 package com.padel.management.ui.player.home
 
 import android.os.Bundle
+import android.view.Menu
+import android.view.MenuItem
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
@@ -14,6 +16,7 @@ import com.padel.management.ui.player.category.CategoryProductsActivity
 import com.padel.management.ui.player.UiState
 import com.padel.management.ui.player.cart.CartActivity
 import com.padel.management.ui.player.applySystemBarInsets
+import com.padel.management.ui.player.rentals.MyRentalsActivity
 
 /** Player home: the equipment categories (Rackets, Balls, Shoes, ...). */
 class HomeActivity : AppCompatActivity() {
@@ -36,6 +39,19 @@ class HomeActivity : AppCompatActivity() {
 
         viewModel.categories.observe(this, ::render)
         bindCartButton()
+    }
+
+    override fun onCreateOptionsMenu(menu: Menu): Boolean {
+        menuInflater.inflate(R.menu.menu_player_home, menu)
+        return true
+    }
+
+    override fun onOptionsItemSelected(item: MenuItem): Boolean = when (item.itemId) {
+        R.id.action_my_rentals -> {
+            startActivity(MyRentalsActivity.intent(this))
+            true
+        }
+        else -> super.onOptionsItemSelected(item)
     }
 
     private fun render(state: UiState<List<Category>>) {

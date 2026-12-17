@@ -41,6 +41,9 @@
         <activity
             android:name=".ui.player.cart.CartActivity"
             android:exported="false" />
+        <activity
+            android:name=".ui.player.rentals.MyRentalsActivity"
+            android:exported="false" />
 
     </application>
 

@@ -18,6 +18,7 @@ import com.padel.management.databinding.ActivityCartBinding
 import com.padel.management.ui.player.applySystemBarInsets
 import com.padel.management.ui.player.formatPrice
 import com.padel.management.ui.player.messageRes
+import com.padel.management.ui.player.rentals.MyRentalsActivity
 import java.text.NumberFormat
 
 /** The rental cart: edit quantities, remove items, pick rental days, see the total cost. */
@@ -122,6 +123,11 @@ class CartActivity : AppCompatActivity() {
             .setCancelable(false)
             .setPositiveButton(R.string.player_ok) { _, _ ->
                 viewModel.onSubmitResultShown()
+                finish()
+            }
+            .setNeutralButton(R.string.player_my_rentals) { _, _ ->
+                viewModel.onSubmitResultShown()
+                startActivity(MyRentalsActivity.intent(this))
                 finish()
             }
             .show()

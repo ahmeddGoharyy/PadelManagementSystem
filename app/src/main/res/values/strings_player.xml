@@ -83,4 +83,19 @@
         <item quantity="one">%1$d day</item>
         <item quantity="other">%1$d days</item>
     </plurals>
+
+    <!-- My rentals -->
+    <string name="player_my_rentals">My rentals</string>
+    <string name="player_no_rentals">You have no rentals yet</string>
+    <string name="player_error_rentals">Could not load your rentals</string>
+    <string name="player_rental_number">Rental #%1$s</string>
+    <string name="player_rented_on">Rented: %1$s</string>
+    <string name="player_returned_on">Returned: %1$s</string>
+    <string name="player_status_rented">Rented</string>
+    <string name="player_status_returned">Returned</string>
+    <string name="player_rental_line">%1$d × %2$s · %3$s / day</string>
+    <plurals name="player_active_rentals">
+        <item quantity="one">%1$d active rental</item>
+        <item quantity="other">%1$d active rentals</item>
+    </plurals>
 </resources>
