@@ -33,6 +33,10 @@
     <string name="auth_back_to_login">Back to login</string>
     <string name="auth_back">Back</string>
 
+    <!-- Logout -->
+    <string name="auth_logout">Log out</string>
+    <string name="auth_logout_confirm">Are you sure you want to log out?</string>
+
     <!-- Input errors -->
     <string name="auth_error_email">Enter a valid email</string>
     <string name="auth_error_password">Password must be at least %1$d characters</string>

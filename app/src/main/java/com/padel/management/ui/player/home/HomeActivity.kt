@@ -12,6 +12,7 @@ import com.padel.management.R
 import com.padel.management.data.model.Category
 import com.padel.management.data.repository.CartRepository
 import com.padel.management.databinding.ActivityHomeBinding
+import com.padel.management.ui.auth.confirmLogout
 import com.padel.management.ui.player.category.CategoryProductsActivity
 import com.padel.management.ui.player.UiState
 import com.padel.management.ui.player.cart.CartActivity
@@ -43,12 +44,17 @@ class HomeActivity : AppCompatActivity() {
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
         menuInflater.inflate(R.menu.menu_player_home, menu)
+        menuInflater.inflate(R.menu.menu_auth_logout, menu)
         return true
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean = when (item.itemId) {
         R.id.action_my_rentals -> {
             startActivity(MyRentalsActivity.intent(this))
+            true
+        }
+        R.id.action_logout -> {
+            confirmLogout()
             true
         }
         else -> super.onOptionsItemSelected(item)
