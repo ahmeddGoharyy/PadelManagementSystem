@@ -66,4 +66,21 @@
         <item quantity="one">× %1$d day</item>
         <item quantity="other">× %1$d days</item>
     </plurals>
+
+    <!-- Submit rental -->
+    <string name="player_submit_rental">Submit rental</string>
+    <string name="player_confirm_title">Confirm rental</string>
+    <string name="player_confirm_message">%1$s\n\nRental period: %2$s\nTotal: %3$s</string>
+    <string name="player_confirm">Confirm</string>
+    <string name="player_cancel">Cancel</string>
+    <string name="player_ok">OK</string>
+    <string name="player_submitting">Submitting rental…</string>
+    <string name="player_submitted_title">Rental submitted</string>
+    <string name="player_submitted_message">Your rental for %2$s is confirmed.\nTotal: %1$s</string>
+    <string name="player_submit_failed_title">Could not submit rental</string>
+    <string name="player_submit_failed">Please check your connection and try again.</string>
+    <plurals name="player_day_count">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
 </resources>

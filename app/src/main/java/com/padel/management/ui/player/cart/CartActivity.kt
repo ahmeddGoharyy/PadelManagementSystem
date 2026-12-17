@@ -8,6 +8,7 @@ import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
 import com.padel.management.R
 import com.padel.management.data.model.Cart
@@ -47,8 +48,10 @@ class CartActivity : AppCompatActivity() {
         binding.btnDaysMinus.setOnClickListener { showError(viewModel.decreaseDays()) }
         binding.btnDaysPlus.setOnClickListener { showError(viewModel.increaseDays()) }
         binding.btnBrowse.setOnClickListener { finish() }
+        binding.btnSubmit.setOnClickListener { confirmSubmit() }
 
         viewModel.cart.observe(this, ::render)
+        viewModel.submit.observe(this, ::renderSubmit)
     }
 
     private fun render(cart: Cart) {
@@ -67,6 +70,61 @@ class CartActivity : AppCompatActivity() {
         binding.tvDailyTotal.text = formatPrice(cart.dailyTotal)
         binding.tvDaysCount.text = resources.getQuantityString(R.plurals.player_days, cart.days, cart.days)
         binding.tvTotal.text = formatPrice(cart.totalCost)
+    }
+
+    /** Shows what will be rented and the total, then submits on "Confirm". */
+    private fun confirmSubmit() {
+        val cart = viewModel.cart.value ?: return
+        val lines = cart.items.joinToString("\n") { "• ${it.quantity} × ${it.equipment.name}" }
+        val message = getString(
+            R.string.player_confirm_message,
+            lines,
+            resources.getQuantityString(R.plurals.player_day_count, cart.days, cart.days),
+            formatPrice(cart.totalCost)
+        )
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.player_confirm_title)
+            .setMessage(message)
+            .setNegativeButton(R.string.player_cancel, null)
+            .setPositiveButton(R.string.player_confirm) { _, _ -> viewModel.submitRental() }
+            .show()
+    }
+
+    private fun renderSubmit(state: SubmitState) {
+        val submitting = state is SubmitState.Submitting
+        binding.overlaySubmitting.isVisible = submitting
+        binding.btnSubmit.isEnabled = !submitting
+        when (state) {
+            is SubmitState.Success -> showSubmitted(state)
+            is SubmitState.Error -> {
+                viewModel.onSubmitResultShown()
+                MaterialAlertDialogBuilder(this)
+                    .setTitle(R.string.player_submit_failed_title)
+                    .setMessage(state.message ?: getString(R.string.player_submit_failed))
+                    .setPositiveButton(R.string.player_ok, null)
+                    .show()
+            }
+            SubmitState.Idle, SubmitState.Submitting -> Unit
+        }
+    }
+
+    /** The rental is saved and the cart is now empty. */
+    private fun showSubmitted(result: SubmitState.Success) {
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.player_submitted_title)
+            .setMessage(
+                getString(
+                    R.string.player_submitted_message,
+                    formatPrice(result.totalCost),
+                    resources.getQuantityString(R.plurals.player_day_count, result.days, result.days)
+                )
+            )
+            .setCancelable(false)
+            .setPositiveButton(R.string.player_ok) { _, _ ->
+                viewModel.onSubmitResultShown()
+                finish()
+            }
+            .show()
     }
 
     private fun removeItem(item: CartItem) {

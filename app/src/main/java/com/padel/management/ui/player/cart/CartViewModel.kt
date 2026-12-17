@@ -1,16 +1,32 @@
 package com.padel.management.ui.player.cart
 
 import androidx.lifecycle.LiveData
+import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import com.padel.management.data.model.Cart
 import com.padel.management.data.model.CartError
 import com.padel.management.data.model.CartItem
 import com.padel.management.data.repository.CartRepository
+import com.padel.management.data.repository.PlayerRentalRepository
 
-/** Edits the shared cart: quantities, removal and the number of rental days. */
-class CartViewModel : ViewModel() {
+/** Progress of submitting the cart as a rental. */
+sealed class SubmitState {
+    data object Idle : SubmitState()
+    data object Submitting : SubmitState()
+    data class Success(val rentalId: String, val totalCost: Double, val days: Int) : SubmitState()
+    /** [message] is the Firebase error text; null means "show the generic message". */
+    data class Error(val message: String?) : SubmitState()
+}
+
+/** Edits the shared cart (quantities, removal, rental days) and submits it as a rental. */
+class CartViewModel(
+    private val rentals: PlayerRentalRepository = PlayerRentalRepository()
+) : ViewModel() {
 
     val cart: LiveData<Cart> = CartRepository.cart
+
+    private val _submit = MutableLiveData<SubmitState>(SubmitState.Idle)
+    val submit: LiveData<SubmitState> = _submit
 
     private val current: Cart get() = CartRepository.current
 
@@ -30,4 +46,25 @@ class CartViewModel : ViewModel() {
 
     fun decreaseDays(): CartError? =
         if (current.days > 1) CartRepository.setDays(current.days - 1) else null
+
+    /**
+     * Saves the rental and lowers the stock in one Firestore transaction
+     * (RentalTransactions.submitRental). The cart is cleared only on success.
+     */
+    fun submitRental() {
+        val cart = current
+        if (cart.isEmpty || _submit.value == SubmitState.Submitting) return
+        _submit.value = SubmitState.Submitting
+        rentals.submit(cart)
+            .addOnSuccessListener { rentalId ->
+                CartRepository.clear()
+                _submit.value = SubmitState.Success(rentalId, cart.totalCost, cart.days)
+            }
+            .addOnFailureListener { _submit.value = SubmitState.Error(it.localizedMessage) }
+    }
+
+    /** The screen has shown the result of the last submit. */
+    fun onSubmitResultShown() {
+        _submit.value = SubmitState.Idle
+    }
 }

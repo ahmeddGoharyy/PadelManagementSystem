@@ -57,6 +57,12 @@ class CategoryProductsActivity : AppCompatActivity() {
         bindCartButton()
     }
 
+    /** Coming back (e.g. after submitting a rental): reload so the stock is current. */
+    override fun onRestart() {
+        super.onRestart()
+        viewModel.loadProducts()
+    }
+
     private fun render(state: UiState<List<Equipment>>) {
         binding.progress.isVisible = state is UiState.Loading
         binding.groupError.isVisible = state is UiState.Error

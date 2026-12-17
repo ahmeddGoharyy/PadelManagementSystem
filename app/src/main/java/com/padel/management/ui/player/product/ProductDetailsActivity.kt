@@ -53,6 +53,12 @@ class ProductDetailsActivity : AppCompatActivity() {
         CartRepository.cart.observe(this) { updatePicker() }
     }
 
+    /** Coming back (e.g. after submitting a rental): reload so the stock is current. */
+    override fun onRestart() {
+        super.onRestart()
+        viewModel.loadProduct()
+    }
+
     private fun render(state: UiState<Equipment>) {
         binding.progress.isVisible = state is UiState.Loading
         binding.groupError.isVisible = state is UiState.Error
