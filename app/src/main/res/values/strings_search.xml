@@ -5,4 +5,10 @@
     <string name="search_hint">Search equipment</string>
     <string name="search_no_results">No products match your search</string>
     <string name="search_error">Could not load products</string>
+    <string name="search_voice">Search by voice</string>
+    <string name="search_voice_prompt">Say a product name</string>
+    <string name="search_voice_not_supported">Voice search is not available on this device</string>
+    <string name="search_scan">Scan barcode</string>
+    <string name="search_scan_prompt">Point the camera at the product barcode</string>
+    <string name="search_scan_not_found">No product has barcode %1$s</string>
 </resources>
