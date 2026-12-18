@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Dashboard -->
+    <string name="owner_dashboard_title">Owner Dashboard</string>
+    <string name="owner_dashboard_subtitle">Manage inventory, categories, and daily rentals</string>
+    <string name="owner_stat_categories">Categories</string>
+    <string name="owner_stat_equipment">Equipment</string>
+    <string name="owner_stat_active_rentals">Active Rentals</string>
+    <string name="owner_stat_units_available">%1$d total units currently available</string>
+    <string name="owner_section_manage">Management</string>
+    <string name="owner_action_categories_title">Manage Categories</string>
+    <string name="owner_action_categories_desc">Create, rename, or remove equipment categories</string>
+    <string name="owner_action_equipment_title">Manage Equipment</string>
+    <string name="owner_action_equipment_desc">Add items, set rental prices, and update available quantity</string>
+    <string name="owner_action_report_title">Date Transaction Report</string>
+    <string name="owner_action_report_desc">Check rentals and returns by date and mark items returned</string>
+    <string name="owner_retry">Retry</string>
+    <string name="owner_error_dashboard">Could not load dashboard summary</string>
+    <string name="owner_coming_soon">This screen is coming in the next update</string>
+</resources>
