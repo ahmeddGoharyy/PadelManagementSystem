@@ -50,6 +50,13 @@
         <activity
             android:name=".ui.owner.categories.OwnerCategoriesActivity"
             android:exported="false" />
+        <activity
+            android:name=".ui.owner.equipment.OwnerEquipmentListActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.owner.equipment.AddEditEquipmentActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
 
         <!-- Player (M3) -->
         <activity

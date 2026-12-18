@@ -14,6 +14,7 @@ import com.padel.management.R
 import com.padel.management.databinding.ActivityOwnerDashboardBinding
 import com.padel.management.ui.auth.confirmLogout
 import com.padel.management.ui.owner.categories.OwnerCategoriesActivity
+import com.padel.management.ui.owner.equipment.OwnerEquipmentListActivity
 import com.padel.management.ui.player.UiState
 import com.padel.management.ui.player.applySystemBarInsets
 
@@ -38,7 +39,9 @@ class OwnerDashboardActivity : AppCompatActivity() {
         binding.cardCategories.setOnClickListener {
             startActivity(OwnerCategoriesActivity.intent(this))
         }
-        binding.cardEquipment.setOnClickListener { showComingSoon() }
+        binding.cardEquipment.setOnClickListener {
+            startActivity(OwnerEquipmentListActivity.intent(this))
+        }
         binding.cardReport.setOnClickListener { showComingSoon() }
 
         viewModel.summary.observe(this, ::renderSummary)
