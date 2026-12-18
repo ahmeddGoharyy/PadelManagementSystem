@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="owner_card_stroke">#1F000000</color>
+    <color name="owner_surface_subtle">#FFF5F5F5</color>
+    <color name="owner_text_secondary">#FF616161</color>
+    <color name="owner_status_rented">#FFE65100</color>
+    <color name="owner_status_returned">#FF2E7D32</color>
+    <color name="owner_error">#FFC62828</color>
+</resources>

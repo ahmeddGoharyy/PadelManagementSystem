@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Dashboard -->
+    <string name="owner_dashboard_title">Owner Dashboard</string>
+    <string name="owner_dashboard_subtitle">Manage inventory, categories, and daily rentals</string>
+    <string name="owner_stat_categories">Categories</string>
+    <string name="owner_stat_equipment">Equipment</string>
+    <string name="owner_stat_active_rentals">Active Rentals</string>
+    <string name="owner_stat_units_available">%1$d total units currently available</string>
+    <string name="owner_section_manage">Management</string>
+    <string name="owner_action_categories_title">Manage Categories</string>
+    <string name="owner_action_categories_desc">Create, rename, or remove equipment categories</string>
+    <string name="owner_action_equipment_title">Manage Equipment</string>
+    <string name="owner_action_equipment_desc">Add items, set rental prices, and update available quantity</string>
+    <string name="owner_action_report_title">Date Transaction Report</string>
+    <string name="owner_action_report_desc">Check rentals and returns by date and mark items returned</string>
+    <string name="owner_retry">Retry</string>
+    <string name="owner_back">Back</string>
+    <string name="owner_save">Save</string>
+    <string name="owner_cancel">Cancel</string>
+    <string name="owner_edit">Edit</string>
+    <string name="owner_delete">Delete</string>
+    <string name="owner_error_dashboard">Could not load dashboard summary</string>
+    <string name="owner_error_action">Action failed, please try again</string>
+
+    <!-- Categories -->
+    <string name="owner_categories_title">Manage Categories</string>
+    <string name="owner_categories_empty">No categories yet. Tap Add Category to create one.</string>
+    <string name="owner_error_categories">Could not load categories</string>
+    <string name="owner_add_category">Add Category</string>
+    <string name="owner_edit_category">Edit Category</string>
+    <string name="owner_category_name_hint">Category name</string>
+    <string name="owner_image_url_hint">Image URL (optional)</string>
+    <string name="owner_error_category_name">Enter a category name</string>
+    <string name="owner_error_image_url">Enter a valid http:// or https:// URL</string>
+    <string name="owner_category_added">Category added</string>
+    <string name="owner_category_updated">Category updated</string>
+    <string name="owner_category_deleted">Category deleted</string>
+    <string name="owner_delete_category_title">Delete category?</string>
+    <string name="owner_delete_category_message">Are you sure you want to delete \"%1$s\"?</string>
+
+    <!-- Equipment -->
+    <string name="owner_equipment_title">Manage Equipment</string>
+    <string name="owner_equipment_empty">No equipment found. Tap Add Equipment to create one.</string>
+    <string name="owner_error_equipment">Could not load equipment</string>
+    <string name="owner_filter_all">All</string>
+    <string name="owner_add_equipment">Add Equipment</string>
+    <string name="owner_edit_equipment">Edit Equipment</string>
+    <string name="owner_save_equipment">Save Equipment</string>
+    <string name="owner_equipment_price_per_day">%1$s / day</string>
+    <string name="owner_equipment_stock">In stock: %1$d</string>
+    <string name="owner_equipment_barcode_label">Barcode: %1$s</string>
+    <string name="owner_equipment_deleted">Equipment deleted</string>
+    <string name="owner_delete_equipment_title">Delete equipment?</string>
+    <string name="owner_delete_equipment_message">Are you sure you want to delete \"%1$s\"?</string>
+    <string name="owner_equipment_name_hint">Equipment name</string>
+    <string name="owner_equipment_category_hint">Category</string>
+    <string name="owner_equipment_price_hint">Price / day (EGP)</string>
+    <string name="owner_equipment_quantity_hint">Available quantity</string>
+    <string name="owner_equipment_barcode_hint">Barcode (optional)</string>
+    <string name="owner_equipment_need_category">Create a category first before adding equipment.</string>
+    <string name="owner_error_equipment_name">Enter an equipment name</string>
+    <string name="owner_error_equipment_category">Select a category</string>
+    <string name="owner_error_equipment_price">Enter a valid price</string>
+    <string name="owner_error_equipment_quantity">Enter a valid quantity</string>
+
+    <!-- Date report & returns -->
+    <string name="owner_report_title">Date Transaction Report</string>
+    <string name="owner_report_selected_date">Selected date</string>
+    <string name="owner_report_change_date">Pick date</string>
+    <string name="owner_report_picker_title">Select report date</string>
+    <string name="owner_report_stat_rented">Rented</string>
+    <string name="owner_report_stat_returned">Returned</string>
+    <string name="owner_report_stat_revenue">Revenue</string>
+    <string name="owner_report_empty">No rentals or returns recorded on this date.</string>
+    <string name="owner_error_report">Could not load transactions for this date</string>
+    <string name="owner_status_rented">Rented</string>
+    <string name="owner_status_returned">Returned</string>
+    <string name="owner_report_rented_at">Rented: %1$s</string>
+    <string name="owner_report_returned_at">Returned: %1$s</string>
+    <plurals name="owner_report_days">
+        <item quantity="one">Duration: %1$d day</item>
+        <item quantity="other">Duration: %1$d days</item>
+    </plurals>
+    <string name="owner_mark_returned">Mark Returned</string>
+    <string name="owner_mark_returned_title">Mark rental as returned?</string>
+    <string name="owner_mark_returned_message">This will mark the rental returned and restore the equipment quantities to available stock.</string>
+    <string name="owner_marked_returned">Rental marked as returned and stock restored</string>
+</resources>

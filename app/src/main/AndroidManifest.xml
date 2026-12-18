@@ -47,6 +47,19 @@
         <activity
             android:name=".ui.owner.dashboard.OwnerDashboardActivity"
             android:exported="false" />
+        <activity
+            android:name=".ui.owner.categories.OwnerCategoriesActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.owner.equipment.OwnerEquipmentListActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.owner.equipment.AddEditEquipmentActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".ui.owner.report.OwnerReportActivity"
+            android:exported="false" />
 
         <!-- Player (M3) -->
         <activity
