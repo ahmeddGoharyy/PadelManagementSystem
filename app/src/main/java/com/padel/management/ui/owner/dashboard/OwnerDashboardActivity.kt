@@ -13,6 +13,7 @@ import com.google.android.material.snackbar.Snackbar
 import com.padel.management.R
 import com.padel.management.databinding.ActivityOwnerDashboardBinding
 import com.padel.management.ui.auth.confirmLogout
+import com.padel.management.ui.owner.categories.OwnerCategoriesActivity
 import com.padel.management.ui.player.UiState
 import com.padel.management.ui.player.applySystemBarInsets
 
@@ -34,7 +35,9 @@ class OwnerDashboardActivity : AppCompatActivity() {
         applySystemBarInsets(binding.root, top = binding.appBar, bottom = binding.scrollContent)
 
         binding.btnRetry.setOnClickListener { viewModel.loadSummary() }
-        binding.cardCategories.setOnClickListener { showComingSoon() }
+        binding.cardCategories.setOnClickListener {
+            startActivity(OwnerCategoriesActivity.intent(this))
+        }
         binding.cardEquipment.setOnClickListener { showComingSoon() }
         binding.cardReport.setOnClickListener { showComingSoon() }
 

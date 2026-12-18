@@ -15,6 +15,28 @@
     <string name="owner_action_report_title">Date Transaction Report</string>
     <string name="owner_action_report_desc">Check rentals and returns by date and mark items returned</string>
     <string name="owner_retry">Retry</string>
+    <string name="owner_back">Back</string>
+    <string name="owner_save">Save</string>
+    <string name="owner_cancel">Cancel</string>
+    <string name="owner_edit">Edit</string>
+    <string name="owner_delete">Delete</string>
     <string name="owner_error_dashboard">Could not load dashboard summary</string>
+    <string name="owner_error_action">Action failed, please try again</string>
     <string name="owner_coming_soon">This screen is coming in the next update</string>
+
+    <!-- Categories -->
+    <string name="owner_categories_title">Manage Categories</string>
+    <string name="owner_categories_empty">No categories yet. Tap Add Category to create one.</string>
+    <string name="owner_error_categories">Could not load categories</string>
+    <string name="owner_add_category">Add Category</string>
+    <string name="owner_edit_category">Edit Category</string>
+    <string name="owner_category_name_hint">Category name</string>
+    <string name="owner_image_url_hint">Image URL (optional)</string>
+    <string name="owner_error_category_name">Enter a category name</string>
+    <string name="owner_error_image_url">Enter a valid http:// or https:// URL</string>
+    <string name="owner_category_added">Category added</string>
+    <string name="owner_category_updated">Category updated</string>
+    <string name="owner_category_deleted">Category deleted</string>
+    <string name="owner_delete_category_title">Delete category?</string>
+    <string name="owner_delete_category_message">Are you sure you want to delete \"%1$s\"?</string>
 </resources>
