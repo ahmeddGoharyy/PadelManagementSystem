@@ -61,9 +61,21 @@ class OwnerRepository(
         if (categoryId.isBlank()) {
             return Tasks.forException(IllegalArgumentException("Category id is required"))
         }
-        return db.collection(Constants.CATEGORIES)
-            .document(categoryId)
-            .delete()
+        return db.collection(Constants.EQUIPMENT)
+            .whereEqualTo("categoryId", categoryId)
+            .limit(1)
+            .get()
+            .onSuccessTask { snapshot ->
+                if (!snapshot.isEmpty) {
+                    Tasks.forException(
+                        IllegalStateException("Cannot delete a category that still has equipment")
+                    )
+                } else {
+                    db.collection(Constants.CATEGORIES)
+                        .document(categoryId)
+                        .delete()
+                }
+            }
     }
 
     fun getAllEquipment(): Task<List<Equipment>> =
@@ -160,9 +172,20 @@ class OwnerRepository(
         if (equipmentId.isBlank()) {
             return Tasks.forException(IllegalArgumentException("Equipment id is required"))
         }
-        return db.collection(Constants.EQUIPMENT)
-            .document(equipmentId)
-            .delete()
+        return getActiveRentals().onSuccessTask { activeRentals ->
+            val inActiveRental = activeRentals.any { rental ->
+                rental.items.any { it.equipmentId == equipmentId }
+            }
+            if (inActiveRental) {
+                Tasks.forException(
+                    IllegalStateException("Cannot delete equipment that is currently in an active rental")
+                )
+            } else {
+                db.collection(Constants.EQUIPMENT)
+                    .document(equipmentId)
+                    .delete()
+            }
+        }
     }
 
     fun getActiveRentals(): Task<List<Rental>> =
