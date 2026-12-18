@@ -78,6 +78,12 @@
             android:name=".ui.player.rentals.MyRentalsActivity"
             android:exported="false" />
 
+        <!-- Search (M4) -->
+        <activity
+            android:name=".ui.player.search.SearchActivity"
+            android:exported="false"
+            android:windowSoftInputMode="stateVisible|adjustResize" />
+
     </application>
 
 </manifest>

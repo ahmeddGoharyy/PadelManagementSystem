@@ -3,6 +3,12 @@
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <item
+        android:id="@+id/action_search"
+        android:icon="@drawable/ic_player_search"
+        android:title="@string/search_title"
+        app:showAsAction="ifRoom" />
+
+    <item
         android:id="@+id/action_my_rentals"
         android:icon="@drawable/ic_player_history"
         android:title="@string/player_my_rentals"

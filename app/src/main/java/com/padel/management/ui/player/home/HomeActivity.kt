@@ -18,6 +18,7 @@ import com.padel.management.ui.player.UiState
 import com.padel.management.ui.player.cart.CartActivity
 import com.padel.management.ui.player.applySystemBarInsets
 import com.padel.management.ui.player.rentals.MyRentalsActivity
+import com.padel.management.ui.player.search.SearchActivity
 
 /** Player home: the equipment categories (Rackets, Balls, Shoes, ...). */
 class HomeActivity : AppCompatActivity() {
@@ -49,6 +50,10 @@ class HomeActivity : AppCompatActivity() {
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean = when (item.itemId) {
+        R.id.action_search -> {
+            startActivity(SearchActivity.intent(this))
+            true
+        }
         R.id.action_my_rentals -> {
             startActivity(MyRentalsActivity.intent(this))
             true
