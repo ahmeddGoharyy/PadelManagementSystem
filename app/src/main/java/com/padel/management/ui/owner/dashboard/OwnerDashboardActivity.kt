@@ -9,12 +9,12 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.isVisible
-import com.google.android.material.snackbar.Snackbar
 import com.padel.management.R
 import com.padel.management.databinding.ActivityOwnerDashboardBinding
 import com.padel.management.ui.auth.confirmLogout
 import com.padel.management.ui.owner.categories.OwnerCategoriesActivity
 import com.padel.management.ui.owner.equipment.OwnerEquipmentListActivity
+import com.padel.management.ui.owner.report.OwnerReportActivity
 import com.padel.management.ui.player.UiState
 import com.padel.management.ui.player.applySystemBarInsets
 
@@ -42,7 +42,9 @@ class OwnerDashboardActivity : AppCompatActivity() {
         binding.cardEquipment.setOnClickListener {
             startActivity(OwnerEquipmentListActivity.intent(this))
         }
-        binding.cardReport.setOnClickListener { showComingSoon() }
+        binding.cardReport.setOnClickListener {
+            startActivity(OwnerReportActivity.intent(this))
+        }
 
         viewModel.summary.observe(this, ::renderSummary)
     }
@@ -84,9 +86,5 @@ class OwnerDashboardActivity : AppCompatActivity() {
             }
             UiState.Loading -> Unit
         }
-    }
-
-    private fun showComingSoon() {
-        Snackbar.make(binding.root, R.string.owner_coming_soon, Snackbar.LENGTH_SHORT).show()
     }
 }

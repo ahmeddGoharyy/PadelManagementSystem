@@ -22,7 +22,6 @@
     <string name="owner_delete">Delete</string>
     <string name="owner_error_dashboard">Could not load dashboard summary</string>
     <string name="owner_error_action">Action failed, please try again</string>
-    <string name="owner_coming_soon">This screen is coming in the next update</string>
 
     <!-- Categories -->
     <string name="owner_categories_title">Manage Categories</string>
@@ -64,4 +63,27 @@
     <string name="owner_error_equipment_category">Select a category</string>
     <string name="owner_error_equipment_price">Enter a valid price</string>
     <string name="owner_error_equipment_quantity">Enter a valid quantity</string>
+
+    <!-- Date report & returns -->
+    <string name="owner_report_title">Date Transaction Report</string>
+    <string name="owner_report_selected_date">Selected date</string>
+    <string name="owner_report_change_date">Pick date</string>
+    <string name="owner_report_picker_title">Select report date</string>
+    <string name="owner_report_stat_rented">Rented</string>
+    <string name="owner_report_stat_returned">Returned</string>
+    <string name="owner_report_stat_revenue">Revenue</string>
+    <string name="owner_report_empty">No rentals or returns recorded on this date.</string>
+    <string name="owner_error_report">Could not load transactions for this date</string>
+    <string name="owner_status_rented">Rented</string>
+    <string name="owner_status_returned">Returned</string>
+    <string name="owner_report_rented_at">Rented: %1$s</string>
+    <string name="owner_report_returned_at">Returned: %1$s</string>
+    <plurals name="owner_report_days">
+        <item quantity="one">Duration: %1$d day</item>
+        <item quantity="other">Duration: %1$d days</item>
+    </plurals>
+    <string name="owner_mark_returned">Mark Returned</string>
+    <string name="owner_mark_returned_title">Mark rental as returned?</string>
+    <string name="owner_mark_returned_message">This will mark the rental returned and restore the equipment quantities to available stock.</string>
+    <string name="owner_marked_returned">Rental marked as returned and stock restored</string>
 </resources>
