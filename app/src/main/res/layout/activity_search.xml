@@ -65,6 +65,16 @@
                 android:layout_marginStart="8dp"
                 android:contentDescription="@string/search_voice"
                 app:icon="@drawable/ic_player_mic" />
+
+            <!-- Barcode scan (Part 4) -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnScan"
+                style="@style/Widget.Material3.Button.IconButton.Filled.Tonal"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="4dp"
+                android:contentDescription="@string/search_scan"
+                app:icon="@drawable/ic_player_barcode" />
         </LinearLayout>
 
         <!-- The results: a list, or a spinner / message in the same place -->

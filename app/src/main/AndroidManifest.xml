@@ -84,6 +84,13 @@
             android:exported="false"
             android:windowSoftInputMode="stateVisible|adjustResize" />
 
+        <!-- The barcode scanner screen comes from the zxing library. By default it is
+             locked to landscape; this lets it follow the phone (portrait too). -->
+        <activity
+            android:name="com.journeyapps.barcodescanner.CaptureActivity"
+            android:screenOrientation="fullSensor"
+            tools:replace="screenOrientation" />
+
     </application>
 
 </manifest>

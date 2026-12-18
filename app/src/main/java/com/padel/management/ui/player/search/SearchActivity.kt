@@ -13,6 +13,8 @@ import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.snackbar.Snackbar
+import com.journeyapps.barcodescanner.ScanContract
+import com.journeyapps.barcodescanner.ScanOptions
 import com.padel.management.R
 import com.padel.management.data.model.Equipment
 import com.padel.management.data.repository.CartRepository
@@ -25,7 +27,8 @@ import com.padel.management.ui.player.product.ProductDetailsActivity
 
 /**
  * Search screen (M4): type a product name and the list filters while you type.
- * The microphone button lets you say the name instead of typing it.
+ * The microphone button lets you say the name instead of typing it,
+ * and the scan button reads a product's barcode with the camera.
  */
 class SearchActivity : AppCompatActivity() {
 
@@ -49,6 +52,13 @@ class SearchActivity : AppCompatActivity() {
             }
         }
 
+    // Opens the barcode scanner screen and gets back the barcode it read.
+    // contents is null when the user goes back without scanning.
+    private val scanLauncher = registerForActivityResult(ScanContract()) { result ->
+        val barcode = result.contents
+        if (barcode != null) viewModel.findByBarcode(barcode)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -64,8 +74,10 @@ class SearchActivity : AppCompatActivity() {
         // Every time the text changes, filter the list again.
         binding.etSearch.doAfterTextChanged { text -> viewModel.search(text.toString()) }
         binding.btnVoice.setOnClickListener { startVoiceSearch() }
+        binding.btnScan.setOnClickListener { startBarcodeScan() }
 
         viewModel.results.observe(this, ::render)
+        viewModel.scanResult.observe(this, ::handleScanResult)
         CartRepository.cart.observe(this) { adapter.setCartQuantities(it.toQuantities()) }
     }
 
@@ -93,6 +105,31 @@ class SearchActivity : AppCompatActivity() {
             // No speech app on this device.
             Snackbar.make(binding.root, R.string.search_voice_not_supported, Snackbar.LENGTH_LONG).show()
         }
+    }
+
+    /** The scanner library asks for the camera permission by itself. */
+    private fun startBarcodeScan() {
+        val options = ScanOptions()
+            .setDesiredBarcodeFormats(ScanOptions.PRODUCT_CODE_TYPES)   // shop barcodes (EAN-13 etc.)
+            .setPrompt(getString(R.string.search_scan_prompt))
+            .setOrientationLocked(false)   // allow portrait, see AndroidManifest
+            .setBeepEnabled(true)
+        scanLauncher.launch(options)
+    }
+
+    /** Found: open the product. Not found or error: show a message. */
+    private fun handleScanResult(result: ScanResult?) {
+        when (result) {
+            null -> return
+            is ScanResult.Found -> openProduct(result.equipment)
+            is ScanResult.NotFound -> Snackbar.make(
+                binding.root, getString(R.string.search_scan_not_found, result.barcode), Snackbar.LENGTH_LONG
+            ).show()
+            is ScanResult.Failed -> Snackbar.make(
+                binding.root, result.message ?: getString(R.string.search_error), Snackbar.LENGTH_LONG
+            ).show()
+        }
+        viewModel.clearScanResult()   // so it doesn't run again after rotating
     }
 
     private fun addToCart(equipment: Equipment) {
