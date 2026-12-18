@@ -3,7 +3,6 @@ package com.padel.management.data.repository
 import com.google.android.gms.tasks.Task
 import com.google.android.gms.tasks.Tasks
 import com.google.firebase.firestore.FirebaseFirestore
-import com.google.firebase.firestore.Query
 import com.padel.management.data.model.Cart
 import com.padel.management.data.model.Rental
 import com.padel.management.data.remote.FirebaseProvider
@@ -30,18 +29,19 @@ class PlayerRentalRepository(
         }
 
     /**
-     * The player's rentals, newest first. Security rules require the
-     * userId filter; the (userId, rentDate desc) index is in firestore.indexes.json.
+     * The player's rentals, newest first. Security rules require the userId
+     * filter. Sorted on the phone so the query needs no composite index.
      */
     fun getMyRentals(): Task<List<Rental>> {
         val uid = FirebaseProvider.auth.currentUser?.uid
             ?: return Tasks.forException(IllegalStateException("Sign in first"))
         return db.collection(Constants.RENTALS)
             .whereEqualTo("userId", uid)
-            .orderBy("rentDate", Query.Direction.DESCENDING)
             .get()
             .onSuccessTask { snapshot ->
-                Tasks.forResult(snapshot.toObjects(Rental::class.java))
+                Tasks.forResult(
+                    snapshot.toObjects(Rental::class.java).sortedByDescending { it.rentDate }
+                )
             }
     }
 }
