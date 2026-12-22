@@ -12,6 +12,7 @@ import com.google.android.material.datepicker.DateValidatorPointBackward
 import com.google.android.material.datepicker.MaterialDatePicker
 import com.google.android.material.snackbar.Snackbar
 import com.padel.management.R
+import com.padel.management.data.local.SessionPrefs
 import com.padel.management.data.model.User
 import com.padel.management.databinding.ActivitySignUpBinding
 import com.padel.management.ui.auth.AuthState
@@ -113,6 +114,11 @@ class SignUpActivity : AppCompatActivity() {
         binding.btnSignUp.isEnabled = !loading
         when (state) {
             is AuthState.Success -> {
+                // New users stay signed in, as if they had ticked "remember me" on login.
+                SessionPrefs(this).apply {
+                    rememberMe = true
+                    savedEmail = state.data.email
+                }
                 startActivity(homeIntentFor(this, state.data))
                 finish()
             }
