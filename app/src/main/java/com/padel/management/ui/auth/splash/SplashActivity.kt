@@ -11,7 +11,7 @@ import com.padel.management.databinding.ActivitySplashBinding
 import com.padel.management.ui.auth.homeIntentFor
 import com.padel.management.ui.auth.login.LoginActivity
 
-private const val SPLASH_TIME = 1200L // 1.2 seconds
+private const val SPLASH_TIME = 1500L // 1.5 seconds
 
 /** Launcher screen: routes to Login, Player Home or Owner Dashboard. */
 class SplashActivity : AppCompatActivity() {
