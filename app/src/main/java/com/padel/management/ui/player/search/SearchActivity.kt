@@ -83,6 +83,16 @@ class SearchActivity : AppCompatActivity() {
         CartRepository.cart.observe(this) { adapter.setCartQuantities(it.toQuantities()) }
     }
 
+    /**
+     * Runs when the user comes back to this screen (for example after renting from the
+     * product page). The products may have changed, so get them again.
+     * It does not run when the screen first opens or when the phone rotates.
+     */
+    override fun onRestart() {
+        super.onRestart()
+        viewModel.refresh()
+    }
+
     /** Shows the loading spinner, the error, the "no results" text, or the list. */
     private fun render(state: UiState<List<Equipment>>) {
         binding.progress.isVisible = state is UiState.Loading
