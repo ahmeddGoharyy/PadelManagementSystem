@@ -43,54 +43,67 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
+        <!-- configChanges: rotating the phone keeps the screen and its data (no reload). -->
+
         <!-- Owner (M5) -->
         <activity
             android:name=".ui.owner.dashboard.OwnerDashboardActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
             android:exported="false"
             android:theme="@style/Theme.PadelManagementSystem.Screens" />
         <activity
             android:name=".ui.owner.categories.OwnerCategoriesActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
             android:exported="false"
             android:theme="@style/Theme.PadelManagementSystem.Screens" />
         <activity
             android:name=".ui.owner.equipment.OwnerEquipmentListActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
             android:exported="false"
             android:theme="@style/Theme.PadelManagementSystem.Screens" />
         <activity
             android:name=".ui.owner.equipment.AddEditEquipmentActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
             android:exported="false"
             android:theme="@style/Theme.PadelManagementSystem.Screens"
             android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".ui.owner.report.OwnerReportActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
             android:exported="false"
             android:theme="@style/Theme.PadelManagementSystem.Screens" />
 
         <!-- Player (M3) -->
         <activity
             android:name=".ui.player.home.HomeActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
             android:exported="false"
             android:theme="@style/Theme.PadelManagementSystem.Screens" />
         <activity
             android:name=".ui.player.category.CategoryProductsActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
             android:exported="false"
             android:theme="@style/Theme.PadelManagementSystem.Screens" />
         <activity
             android:name=".ui.player.product.ProductDetailsActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
             android:exported="false"
             android:theme="@style/Theme.PadelManagementSystem.Screens" />
         <activity
             android:name=".ui.player.cart.CartActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
             android:exported="false"
             android:theme="@style/Theme.PadelManagementSystem.Screens" />
         <activity
             android:name=".ui.player.rentals.MyRentalsActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
             android:exported="false"
             android:theme="@style/Theme.PadelManagementSystem.Screens" />
 
         <!-- Search (M4) -->
         <activity
             android:name=".ui.player.search.SearchActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
             android:exported="false"
             android:theme="@style/Theme.PadelManagementSystem.Screens"
             android:windowSoftInputMode="stateVisible|adjustResize" />

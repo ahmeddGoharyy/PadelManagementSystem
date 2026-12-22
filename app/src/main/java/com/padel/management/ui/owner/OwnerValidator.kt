@@ -20,6 +20,16 @@ object OwnerValidator {
         return if (value >= 0) value else null
     }
 
+    /**
+     * The stock to save after editing. [loaded] is what the edit screen showed, [current] is the
+     * stock now. Untouched field: keep [current]. Returns null when both changed (conflict).
+     */
+    fun quantityToSave(loaded: Int, entered: Int, current: Int): Int? = when {
+        entered == loaded -> current
+        current == loaded -> entered
+        else -> null
+    }
+
     /** Returns [startOfDay, startOfNextDay) in epoch millis for the day containing [dayMillis]. */
     fun dayBoundsMillis(
         dayMillis: Long,

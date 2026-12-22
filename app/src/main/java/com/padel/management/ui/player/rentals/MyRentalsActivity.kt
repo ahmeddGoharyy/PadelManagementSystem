@@ -1,12 +1,12 @@
 package com.padel.management.ui.player.rentals
 
+import com.padel.management.data.repository.PlayerRentalRepository
 import android.content.Context
 import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
-import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -24,30 +24,43 @@ class MyRentalsActivity : AppCompatActivity() {
         fun intent(context: Context): Intent = Intent(context, MyRentalsActivity::class.java)
     }
 
+    // Gives access to the views in the XML layout.
     private lateinit var binding: ActivityMyRentalsBinding
-    private val viewModel: MyRentalsViewModel by viewModels()
+    // The helper class that reads this player's rentals from Firebase.
+    private val rentals = PlayerRentalRepository()
     private val adapter = RentalAdapter()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge(statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT))
+        // Connect this file to its XML layout and show it.
         binding = ActivityMyRentalsBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        // Keep the content away from the status bar and navigation bar.
         applySystemBarInsets(binding.root, top = binding.appBar, bottom = binding.rvRentals)
 
+        // The back arrow closes this screen.
         binding.toolbar.setNavigationOnClickListener { finish() }
         binding.rvRentals.layoutManager = LinearLayoutManager(this)
         binding.rvRentals.adapter = adapter
-        binding.btnRetry.setOnClickListener { viewModel.loadRentals() }
+        binding.btnRetry.setOnClickListener { loadRentals() }
         binding.btnBrowse.setOnClickListener { finish() }
 
-        viewModel.rentalList.observe(this, ::render)
+        loadRentals()
     }
 
     /** Coming back later: reload, the owner may have marked a rental returned. */
     override fun onRestart() {
         super.onRestart()
-        viewModel.loadRentals()
+        loadRentals()
+    }
+
+    // Asks Firebase for the player's rentals, newest first.
+    private fun loadRentals() {
+        render(UiState.Loading)
+        rentals.getMyRentals()
+            .addOnSuccessListener { render(UiState.Success(it)) }
+            .addOnFailureListener { render(UiState.Error(it.localizedMessage)) }
     }
 
     private fun render(state: UiState<List<Rental>>) {

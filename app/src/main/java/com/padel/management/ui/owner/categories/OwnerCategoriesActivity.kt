@@ -1,5 +1,6 @@
 package com.padel.management.ui.owner.categories
 
+import com.padel.management.data.repository.OwnerRepository
 import android.content.Context
 import android.content.Intent
 import android.graphics.Color
@@ -10,11 +11,11 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.activity.viewModels
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.google.android.gms.tasks.Task
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
 import com.padel.management.R
@@ -28,14 +29,17 @@ import com.padel.management.ui.owner.showPhoto
 import com.padel.management.ui.player.UiState
 import com.padel.management.ui.player.applySystemBarInsets
 
+// The owner adds, edits and deletes categories here.
 class OwnerCategoriesActivity : AppCompatActivity() {
 
     companion object {
         fun intent(context: Context): Intent = Intent(context, OwnerCategoriesActivity::class.java)
     }
 
+    // Gives access to the views in the XML layout.
     private lateinit var binding: ActivityOwnerCategoriesBinding
-    private val viewModel: OwnerCategoriesViewModel by viewModels()
+    // The helper class that reads and writes the owner's data in Firebase.
+    private val repository = OwnerRepository()
     private val adapter = OwnerCategoryAdapter(
         onEdit = { showCategoryDialog(it) },
         onDelete = { confirmDelete(it) }
@@ -50,8 +54,10 @@ class OwnerCategoriesActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge(statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT))
+        // Connect this file to its XML layout and show it.
         binding = ActivityOwnerCategoriesBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        // Keep the content away from the status bar and navigation bar.
         applySystemBarInsets(
             binding.root,
             top = binding.appBar,
@@ -59,16 +65,25 @@ class OwnerCategoriesActivity : AppCompatActivity() {
             floating = binding.fabAddCategory
         )
 
+        // The back arrow closes this screen.
         binding.toolbar.setNavigationOnClickListener { finish() }
         binding.rvCategories.layoutManager = LinearLayoutManager(this)
         binding.rvCategories.adapter = adapter
-        binding.btnRetry.setOnClickListener { viewModel.loadCategories() }
+        binding.btnRetry.setOnClickListener { loadCategories() }
         binding.fabAddCategory.setOnClickListener { showCategoryDialog(null) }
 
-        viewModel.categories.observe(this, ::renderCategories)
-        viewModel.actionEvent.observe(this, ::handleActionEvent)
+        loadCategories()
     }
 
+    // Asks Firebase for the categories, then shows the result.
+    private fun loadCategories() {
+        renderCategories(UiState.Loading)
+        repository.getCategories()
+            .addOnSuccessListener { renderCategories(UiState.Success(it)) }
+            .addOnFailureListener { renderCategories(UiState.Error(it.localizedMessage)) }
+    }
+
+    // Shows the spinner, the error, the "empty" text or the list.
     private fun renderCategories(state: UiState<List<Category>>) {
         binding.progress.isVisible = state is UiState.Loading
         binding.groupError.isVisible = state is UiState.Error
@@ -81,16 +96,18 @@ class OwnerCategoriesActivity : AppCompatActivity() {
         }
     }
 
-    private fun handleActionEvent(event: CategoryActionEvent?) {
-        if (event == null) return
-        val message = when (event) {
-            CategoryActionEvent.Added -> getString(R.string.owner_category_added)
-            CategoryActionEvent.Updated -> getString(R.string.owner_category_updated)
-            CategoryActionEvent.Deleted -> getString(R.string.owner_category_deleted)
-            is CategoryActionEvent.Failed -> event.message ?: getString(R.string.owner_error_action)
+    // After add, edit or delete: show a message and reload the list, or show the error.
+    private fun <T> afterChange(task: Task<T>, successMessage: Int) {
+        task.addOnSuccessListener {
+            showMessage(getString(successMessage))
+            loadCategories()
+        }.addOnFailureListener {
+            showMessage(it.localizedMessage ?: getString(R.string.owner_error_action))
         }
+    }
+
+    private fun showMessage(message: String) {
         Snackbar.make(binding.root, message, Snackbar.LENGTH_SHORT).show()
-        viewModel.clearActionEvent()
     }
 
     private fun showCategoryDialog(existing: Category?) {
@@ -128,9 +145,12 @@ class OwnerCategoriesActivity : AppCompatActivity() {
                 }
 
                 if (existing == null) {
-                    viewModel.addCategory(name, imageUrl)
+                    afterChange(repository.addCategory(name, imageUrl), R.string.owner_category_added)
                 } else {
-                    viewModel.updateCategory(existing.id, name, imageUrl)
+                    afterChange(
+                        repository.updateCategory(existing.id, name, imageUrl),
+                        R.string.owner_category_updated
+                    )
                 }
                 dialog.dismiss()
             }
@@ -160,7 +180,7 @@ class OwnerCategoriesActivity : AppCompatActivity() {
             .setMessage(getString(R.string.owner_delete_category_message, category.name))
             .setNegativeButton(R.string.owner_cancel, null)
             .setPositiveButton(R.string.owner_delete) { _, _ ->
-                viewModel.deleteCategory(category.id)
+                afterChange(repository.deleteCategory(category.id), R.string.owner_category_deleted)
             }
             .show()
     }

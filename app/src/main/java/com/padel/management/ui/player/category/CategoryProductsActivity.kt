@@ -1,12 +1,12 @@
 package com.padel.management.ui.player.category
 
+import com.padel.management.data.repository.CatalogRepository
 import android.content.Context
 import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
-import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -36,33 +36,46 @@ class CategoryProductsActivity : AppCompatActivity() {
                 .putExtra(EXTRA_CATEGORY_NAME, category.name)
     }
 
+    // Gives access to the views in the XML layout.
     private lateinit var binding: ActivityCategoryProductsBinding
-    private val viewModel: CategoryProductsViewModel by viewModels()
+    // The helper class that reads categories and products from Firebase.
+    private val catalog = CatalogRepository()
     private val adapter = EquipmentAdapter(onClick = ::openProduct, onAdd = ::addToCart)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge(statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT))
+        // Connect this file to its XML layout and show it.
         binding = ActivityCategoryProductsBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        // Keep the content away from the status bar and navigation bar.
         applySystemBarInsets(binding.root, top = binding.appBar, bottom = binding.rvProducts, floating = binding.fabCart)
 
         binding.toolbar.title = intent.getStringExtra(EXTRA_CATEGORY_NAME)
+        // The back arrow closes this screen.
         binding.toolbar.setNavigationOnClickListener { finish() }
 
         binding.rvProducts.layoutManager = LinearLayoutManager(this)
         binding.rvProducts.adapter = adapter
-        binding.btnRetry.setOnClickListener { viewModel.loadProducts() }
+        binding.btnRetry.setOnClickListener { loadProducts() }
 
-        viewModel.products.observe(this, ::render)
         CartRepository.cart.observe(this) { adapter.setCartQuantities(it.toQuantities()) }
         bindCartButton()
+        loadProducts()
     }
 
     /** Coming back (e.g. after submitting a rental): reload so the stock is current. */
     override fun onRestart() {
         super.onRestart()
-        viewModel.loadProducts()
+        loadProducts()
+    }
+
+    // Asks Firebase for this category's products. The category id was sent with the intent.
+    private fun loadProducts() {
+        render(UiState.Loading)
+        catalog.getEquipmentByCategory(intent.getStringExtra(EXTRA_CATEGORY_ID).orEmpty())
+            .addOnSuccessListener { render(UiState.Success(it)) }
+            .addOnFailureListener { render(UiState.Error(it.localizedMessage)) }
     }
 
     private fun render(state: UiState<List<Equipment>>) {
