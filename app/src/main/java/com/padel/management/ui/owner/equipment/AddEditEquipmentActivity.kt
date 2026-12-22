@@ -1,5 +1,7 @@
 package com.padel.management.ui.owner.equipment
 
+import com.padel.management.ui.owner.isOnline
+import com.padel.management.ui.owner.ownerErrorMessage
 import com.padel.management.data.repository.OwnerRepository
 import android.content.Context
 import android.content.Intent
@@ -237,6 +239,12 @@ class AddEditEquipmentActivity : AppCompatActivity() {
 
     // Adds or updates the equipment, then closes the screen.
     private fun save(name: String, price: Double, quantity: Int, barcode: String) {
+        if (!isOnline()) {
+            Snackbar.make(binding.root, R.string.owner_error_offline, Snackbar.LENGTH_LONG)
+                .setAnchorView(binding.bottomBar)
+                .show()
+            return
+        }
         showSaving(true)
         val id = equipmentId
         val task = if (id.isNullOrBlank()) {
@@ -266,7 +274,7 @@ class AddEditEquipmentActivity : AppCompatActivity() {
                 showSaving(false)
                 Snackbar.make(
                     binding.root,
-                    it.localizedMessage ?: getString(R.string.owner_error_action),
+                    ownerErrorMessage(it),
                     Snackbar.LENGTH_LONG
                 ).setAnchorView(binding.bottomBar).show()
             }

@@ -1,5 +1,7 @@
 package com.padel.management.ui.owner.equipment
 
+import com.padel.management.ui.owner.isOnline
+import com.padel.management.ui.owner.ownerErrorMessage
 import com.padel.management.data.repository.OwnerRepository
 import android.content.Context
 import android.content.Intent
@@ -152,18 +154,22 @@ class OwnerEquipmentListActivity : AppCompatActivity() {
     }
 
     private fun deleteEquipment(equipmentId: String) {
+        if (!isOnline()) {
+            showMessage(getString(R.string.owner_error_offline))
+            return
+        }
         repository.deleteEquipment(equipmentId)
             .addOnSuccessListener {
                 showMessage(getString(R.string.owner_equipment_deleted))
                 loadData()
             }
             .addOnFailureListener {
-                showMessage(it.localizedMessage ?: getString(R.string.owner_error_action))
+                showMessage(ownerErrorMessage(it))
             }
     }
 
     private fun showMessage(message: String) {
-        Snackbar.make(binding.root, message, Snackbar.LENGTH_SHORT).show()
+        Snackbar.make(binding.root, message, Snackbar.LENGTH_LONG).show()
     }
 
     private fun confirmDelete(equipment: Equipment) {

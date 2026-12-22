@@ -1,5 +1,7 @@
 package com.padel.management.ui.owner.report
 
+import com.padel.management.ui.owner.isOnline
+import com.padel.management.ui.owner.ownerErrorMessage
 import com.padel.management.ui.owner.OwnerValidator
 import com.padel.management.data.repository.OwnerRepository
 import android.content.Context
@@ -152,17 +154,29 @@ class OwnerReportActivity : AppCompatActivity() {
 
     // Puts the items back in stock, then reloads the report.
     private fun markReturned(rentalId: String) {
+        if (!isOnline()) {
+            showMessage(getString(R.string.owner_error_offline))
+            return
+        }
         repository.markReturned(rentalId)
             .addOnSuccessListener {
-                showMessage(getString(R.string.owner_marked_returned))
+                // The "returned" count belongs to the day of the return, which is today.
+                val (start, end) = OwnerValidator.dayBoundsMillis(selectedDateMillis)
+                val viewingToday = System.currentTimeMillis() in start until end
+                showMessage(
+                    getString(
+                        if (viewingToday) R.string.owner_marked_returned
+                        else R.string.owner_marked_returned_today
+                    )
+                )
                 loadReport()
             }
             .addOnFailureListener {
-                showMessage(it.localizedMessage ?: getString(R.string.owner_error_action))
+                showMessage(ownerErrorMessage(it))
             }
     }
 
     private fun showMessage(message: String) {
-        Snackbar.make(binding.root, message, Snackbar.LENGTH_SHORT).show()
+        Snackbar.make(binding.root, message, Snackbar.LENGTH_LONG).show()
     }
 }

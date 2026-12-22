@@ -1,5 +1,6 @@
 package com.padel.management.ui.player.product
 
+import com.padel.management.data.model.Cart
 import com.padel.management.data.model.CartError
 import com.padel.management.data.repository.CatalogRepository
 import android.content.Context
@@ -84,9 +85,9 @@ class ProductDetailsActivity : AppCompatActivity() {
             .addOnFailureListener { render(UiState.Error(it.localizedMessage)) }
     }
 
-    /** Units the player can still add: stock minus what is already in the cart. */
+    /** Units the player can still add: the limit for this product minus what is already in the cart. */
     private fun remaining(equipment: Equipment): Int =
-        (equipment.availableQuantity - CartRepository.current.quantityOf(equipment.id)).coerceAtLeast(0)
+        (Cart.limitFor(equipment) - CartRepository.current.quantityOf(equipment.id)).coerceAtLeast(0)
 
     private fun increase() {
         val equipment = product ?: return
@@ -150,8 +151,11 @@ class ProductDetailsActivity : AppCompatActivity() {
         binding.btnAddToCart.isEnabled = remaining > 0
         binding.tvUnavailable.isVisible = remaining == 0
         binding.tvUnavailable.text = getString(
-            if (equipment.availableQuantity == 0) R.string.player_out_of_stock
-            else R.string.player_all_in_cart
+            when {
+                equipment.availableQuantity == 0 -> R.string.player_out_of_stock
+                inCart >= Cart.MAX_PER_PRODUCT -> R.string.player_cart_error_units
+                else -> R.string.player_all_in_cart
+            }
         )
     }
 

@@ -6,6 +6,7 @@ import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.padel.management.R
+import com.padel.management.data.model.Cart
 import com.padel.management.data.model.CartItem
 import com.padel.management.databinding.ItemCartBinding
 import com.padel.management.ui.Photos
@@ -37,7 +38,7 @@ class CartAdapter(
             binding.tvQuantity.text = NumberFormat.getIntegerInstance().format(item.quantity)
 
             binding.btnMinus.isEnabled = item.quantity > 1
-            binding.btnPlus.isEnabled = item.quantity < equipment.availableQuantity
+            binding.btnPlus.isEnabled = item.quantity < Cart.limitFor(equipment)
             binding.btnMinus.setOnClickListener { onDecrease(item) }
             binding.btnPlus.setOnClickListener { onIncrease(item) }
             binding.btnRemove.setOnClickListener { onRemove(item) }

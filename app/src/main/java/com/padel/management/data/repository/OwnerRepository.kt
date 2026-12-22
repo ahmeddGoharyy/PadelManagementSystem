@@ -39,7 +39,9 @@ class OwnerRepository(
             name = cleanName,
             imageUrl = imageUrl.trim()
         )
-        return ref.set(category).onSuccessTask { Tasks.forResult(category) }
+        return checkCategoryName(null, cleanName).onSuccessTask {
+            ref.set(category).onSuccessTask { Tasks.forResult(category) }
+        }
     }
 
     fun updateCategory(categoryId: String, name: String, imageUrl: String = ""): Task<Category> {
@@ -52,11 +54,35 @@ class OwnerRepository(
             name = cleanName,
             imageUrl = imageUrl.trim()
         )
-        return db.collection(Constants.CATEGORIES)
-            .document(categoryId)
-            .set(category)
-            .onSuccessTask { Tasks.forResult(category) }
+        return checkCategoryName(categoryId, cleanName).onSuccessTask {
+            db.collection(Constants.CATEGORIES)
+                .document(categoryId)
+                .set(category)
+                .onSuccessTask { Tasks.forResult(category) }
+        }
     }
+
+    // Stops two categories from having the same name.
+    private fun checkCategoryName(categoryId: String?, name: String): Task<Unit> =
+        getCategories().onSuccessTask { all ->
+            if (OwnerValidator.isDuplicateCategory(all, categoryId, name)) {
+                Tasks.forException(IllegalStateException("A category named $name already exists"))
+            } else {
+                Tasks.forResult(Unit)
+            }
+        }
+
+    // Stops a repeated barcode, or a repeated name inside one category.
+    private fun checkEquipment(
+        equipmentId: String?,
+        name: String,
+        categoryId: String,
+        barcode: String
+    ): Task<Unit> =
+        getAllEquipment().onSuccessTask { all ->
+            val problem = OwnerValidator.duplicateEquipmentProblem(all, equipmentId, name, categoryId, barcode)
+            if (problem != null) Tasks.forException(IllegalStateException(problem)) else Tasks.forResult(Unit)
+        }
 
     fun deleteCategory(categoryId: String): Task<Void> {
         if (categoryId.isBlank()) {
@@ -137,7 +163,9 @@ class OwnerRepository(
             "barcode" to equipment.barcode,
             "imageUrl" to equipment.imageUrl
         )
-        return ref.set(payload).onSuccessTask { Tasks.forResult(equipment) }
+        return checkEquipment(null, cleanName, categoryId, barcode).onSuccessTask {
+            ref.set(payload).onSuccessTask { Tasks.forResult(equipment) }
+        }
     }
 
     fun updateEquipment(
@@ -167,15 +195,17 @@ class OwnerRepository(
         )
         val ref = db.collection(Constants.EQUIPMENT).document(equipmentId)
         // A player may rent this item while the edit screen is open, so read the live stock first.
-        return db.runTransaction<Void> { transaction ->
-            val current = requireNotNull(transaction.get(ref).getLong("availableQuantity")) {
-                "Equipment not found"
-            }.toInt()
-            val quantity = checkNotNull(
-                OwnerValidator.quantityToSave(loadedQuantity, availableQuantity, current)
-            ) { "Stock changed to $current while you were editing. Reopen this item and try again." }
-            transaction.update(ref, updates + ("availableQuantity" to quantity))
-            null
+        return checkEquipment(equipmentId, cleanName, categoryId, barcode).onSuccessTask {
+            db.runTransaction<Void> { transaction ->
+                val current = requireNotNull(transaction.get(ref).getLong("availableQuantity")) {
+                    "Equipment not found"
+                }.toInt()
+                val quantity = checkNotNull(
+                    OwnerValidator.quantityToSave(loadedQuantity, availableQuantity, current)
+                ) { "Stock changed to $current while you were editing. Reopen this item and try again." }
+                transaction.update(ref, updates + ("availableQuantity" to quantity))
+                null
+            }
         }
     }
 

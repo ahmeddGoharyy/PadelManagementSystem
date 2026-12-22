@@ -1,5 +1,7 @@
 package com.padel.management.ui.owner
 
+import com.padel.management.data.model.Category
+import com.padel.management.data.model.Equipment
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -44,6 +46,25 @@ class OwnerValidatorTest {
         assertEquals(1_778_371_200_000L, start)
         assertEquals(1_778_457_600_000L, end)
         assertEquals(24 * 60 * 60 * 1000L, end - start)
+    }
+
+    @Test
+    fun duplicates_areFound() {
+        val categories = listOf(Category(id = "c1", name = "Rackets"))
+        assertTrue(OwnerValidator.isDuplicateCategory(categories, null, " rackets "))
+        assertFalse(OwnerValidator.isDuplicateCategory(categories, "c1", "Rackets"))
+
+        val items = listOf(Equipment(id = "e1", name = "Pro", categoryId = "c1", barcode = "123"))
+        assertEquals(
+            "This barcode is already used by Pro",
+            OwnerValidator.duplicateEquipmentProblem(items, null, "New", "c1", " 123 ")
+        )
+        assertEquals(
+            "This category already has an item with this name",
+            OwnerValidator.duplicateEquipmentProblem(items, null, "pro", "c1", "")
+        )
+        assertNull(OwnerValidator.duplicateEquipmentProblem(items, "e1", "Pro", "c1", "123"))
+        assertNull(OwnerValidator.duplicateEquipmentProblem(items, null, "Pro", "c2", ""))
     }
 
     @Test

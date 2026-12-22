@@ -15,13 +15,14 @@ import com.padel.management.utils.Constants
 class RentalTransactions(private val db: FirebaseFirestore = FirebaseProvider.firestore) {
     companion object {
         const val MAX_DISTINCT_PRODUCTS = 4
+        const val MAX_QTY_PER_PRODUCT = 4
     }
 
     fun submitRental(quantities: Map<String, Int>, days: Int): Task<String> {
         val uid = requireNotNull(FirebaseProvider.auth.currentUser?.uid) { "Sign in first" }
         require(quantities.size in 1..MAX_DISTINCT_PRODUCTS)
         require(days in 1..365)
-        require(quantities.all { (id, qty) -> id.isNotBlank() && qty > 0 })
+        require(quantities.all { (id, qty) -> id.isNotBlank() && qty in 1..MAX_QTY_PER_PRODUCT })
         val requested = quantities.toMap()
         val rentalRef = db.collection(Constants.RENTALS).document()
 
@@ -81,7 +82,7 @@ class RentalTransactions(private val db: FirebaseFirestore = FirebaseProvider.fi
             }
             transaction.update(rentalRef, mapOf(
                 "status" to RentalStatus.RETURNED,
-                "returnDate" to System.currentTimeMillis()
+                "returnDate" to maxOf(System.currentTimeMillis(), rental.rentDate)
             ))
             Unit
         }

@@ -79,7 +79,7 @@ service cloud.firestore {
       return item.keys().hasAll(['equipmentId','name','qty','pricePerDay']) &&
         item.keys().hasOnly(['equipmentId','name','qty','pricePerDay']) &&
         item.equipmentId is string && item.name == before.name &&
-        item.qty is int && item.qty > 0 &&
+        item.qty is int && item.qty > 0 && item.qty <= 4 &&
         item.pricePerDay == before.pricePerDay &&
         after.availableQuantity == before.availableQuantity - item.qty &&
         after.availableQuantity >= 0 &&

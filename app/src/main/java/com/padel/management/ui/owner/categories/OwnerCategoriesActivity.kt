@@ -1,5 +1,7 @@
 package com.padel.management.ui.owner.categories
 
+import com.padel.management.ui.owner.isOnline
+import com.padel.management.ui.owner.ownerErrorMessage
 import com.padel.management.data.repository.OwnerRepository
 import android.content.Context
 import android.content.Intent
@@ -102,12 +104,12 @@ class OwnerCategoriesActivity : AppCompatActivity() {
             showMessage(getString(successMessage))
             loadCategories()
         }.addOnFailureListener {
-            showMessage(it.localizedMessage ?: getString(R.string.owner_error_action))
+            showMessage(ownerErrorMessage(it))
         }
     }
 
     private fun showMessage(message: String) {
-        Snackbar.make(binding.root, message, Snackbar.LENGTH_SHORT).show()
+        Snackbar.make(binding.root, message, Snackbar.LENGTH_LONG).show()
     }
 
     private fun showCategoryDialog(existing: Category?) {
@@ -141,6 +143,11 @@ class OwnerCategoriesActivity : AppCompatActivity() {
                 val name = dialogBinding.etName.text?.toString().orEmpty()
                 if (!OwnerValidator.isValidName(name)) {
                     dialogBinding.tilName.error = getString(R.string.owner_error_category_name)
+                    return@setOnClickListener
+                }
+
+                if (!isOnline()) {
+                    showMessage(getString(R.string.owner_error_offline))
                     return@setOnClickListener
                 }
 
@@ -180,7 +187,11 @@ class OwnerCategoriesActivity : AppCompatActivity() {
             .setMessage(getString(R.string.owner_delete_category_message, category.name))
             .setNegativeButton(R.string.owner_cancel, null)
             .setPositiveButton(R.string.owner_delete) { _, _ ->
-                afterChange(repository.deleteCategory(category.id), R.string.owner_category_deleted)
+                if (isOnline()) {
+                    afterChange(repository.deleteCategory(category.id), R.string.owner_category_deleted)
+                } else {
+                    showMessage(getString(R.string.owner_error_offline))
+                }
             }
             .show()
     }

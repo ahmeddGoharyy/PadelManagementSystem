@@ -14,6 +14,7 @@
     <string name="player_cart_error_quantity">Quantity must be at least 1</string>
     <string name="player_cart_error_stock">Not enough items in stock</string>
     <string name="player_cart_error_products">A rental can include up to 4 different products</string>
+    <string name="player_cart_error_units">You can rent up to 4 of the same item</string>
     <string name="player_cart_error_days">Rental days must be between 1 and 365</string>
 
     <!-- Home -->

@@ -31,9 +31,18 @@ class CartTest {
 
     @Test
     fun add_moreThanStock_isRefused() {
-        val cart = Cart().add(racket, 8).cart()
+        val lowStock = racket.copy(availableQuantity = 2)
+        val cart = Cart().add(lowStock, 2).cart()
 
-        assertEquals(CartError.OUT_OF_STOCK, cart.add(racket, 1).error())
+        assertEquals(CartError.OUT_OF_STOCK, cart.add(lowStock, 1).error())
+    }
+
+    @Test
+    fun add_moreThanFourOfOneProduct_isRefused() {
+        val cart = Cart().add(balls, Cart.MAX_PER_PRODUCT).cart()
+
+        assertEquals(CartError.TOO_MANY_UNITS, cart.add(balls, 1).error())
+        assertEquals(CartError.TOO_MANY_UNITS, cart.updateQuantity("balls-01", 5).error())
     }
 
     @Test
@@ -50,9 +59,10 @@ class CartTest {
     fun updateQuantity_respectsBounds() {
         val cart = Cart().add(balls, 1).cart()
 
-        assertEquals(5, cart.updateQuantity("balls-01", 5).cart().quantityOf("balls-01"))
+        assertEquals(4, cart.updateQuantity("balls-01", 4).cart().quantityOf("balls-01"))
         assertEquals(CartError.INVALID_QUANTITY, cart.updateQuantity("balls-01", 0).error())
-        assertEquals(CartError.OUT_OF_STOCK, cart.updateQuantity("balls-01", 21).error())
+        val lowStock = Cart().add(racket.copy(availableQuantity = 2), 1).cart()
+        assertEquals(CartError.OUT_OF_STOCK, lowStock.updateQuantity("racket-01", 3).error())
     }
 
     @Test

@@ -16,6 +16,7 @@ enum class CartError {
     INVALID_QUANTITY,
     OUT_OF_STOCK,
     TOO_MANY_PRODUCTS,
+    TOO_MANY_UNITS,
     INVALID_DAYS
 }
 
@@ -38,7 +39,12 @@ data class Cart(
     companion object {
         /** Firestore rules allow at most this many different products per rental. */
         const val MAX_PRODUCTS = RentalTransactions.MAX_DISTINCT_PRODUCTS
+        /** At most this many pieces of one product. */
+        const val MAX_PER_PRODUCT = RentalTransactions.MAX_QTY_PER_PRODUCT
         const val MAX_DAYS = 365
+
+        /** The most pieces of [equipment] one cart can hold: the stock, capped at the limit. */
+        fun limitFor(equipment: Equipment): Int = minOf(equipment.availableQuantity, MAX_PER_PRODUCT)
     }
 
     val isEmpty: Boolean get() = items.isEmpty()
@@ -63,6 +69,9 @@ data class Cart(
             return CartResult.Failure(CartError.TOO_MANY_PRODUCTS)
         }
         val newQuantity = (existing?.quantity ?: 0) + quantity
+        if (newQuantity > MAX_PER_PRODUCT) {
+            return CartResult.Failure(CartError.TOO_MANY_UNITS)
+        }
         if (newQuantity > equipment.availableQuantity) {
             return CartResult.Failure(CartError.OUT_OF_STOCK)
         }
@@ -79,6 +88,9 @@ data class Cart(
         val existing = items.firstOrNull { it.equipment.id == equipmentId }
             ?: return CartResult.Failure(CartError.INVALID_QUANTITY)
         if (quantity < 1) return CartResult.Failure(CartError.INVALID_QUANTITY)
+        if (quantity > MAX_PER_PRODUCT) {
+            return CartResult.Failure(CartError.TOO_MANY_UNITS)
+        }
         if (quantity > existing.equipment.availableQuantity) {
             return CartResult.Failure(CartError.OUT_OF_STOCK)
         }

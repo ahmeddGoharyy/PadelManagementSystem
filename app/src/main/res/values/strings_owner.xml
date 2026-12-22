@@ -21,6 +21,9 @@
     <string name="owner_cancel">Cancel</string>
     <string name="owner_delete">Delete</string>
     <string name="owner_error_dashboard">Could not load dashboard summary</string>
+    <string name="owner_error_permission">Not allowed. Check that you are the owner and that the phone date and time are correct</string>
+    <string name="owner_error_offline">No internet connection. Connect and try again</string>
+    <string name="owner_marked_returned_today">Marked returned. It is counted in today\'s report</string>
     <string name="owner_error_action">Action failed, please try again</string>
 
     <!-- Photos -->

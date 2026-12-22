@@ -45,6 +45,7 @@ fun CartError.messageRes(): Int = when (this) {
     CartError.INVALID_QUANTITY -> R.string.player_cart_error_quantity
     CartError.OUT_OF_STOCK -> R.string.player_cart_error_stock
     CartError.TOO_MANY_PRODUCTS -> R.string.player_cart_error_products
+    CartError.TOO_MANY_UNITS -> R.string.player_cart_error_units
     CartError.INVALID_DAYS -> R.string.player_cart_error_days
 }
 

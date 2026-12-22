@@ -8,6 +8,7 @@ import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.padel.management.R
+import com.padel.management.data.model.Cart
 import com.padel.management.data.model.Equipment
 import com.padel.management.databinding.ItemEquipmentBinding
 import com.padel.management.ui.Photos
@@ -58,7 +59,7 @@ class EquipmentAdapter(
             )
             binding.tvInCart.isVisible = quantityInCart > 0
             binding.tvInCart.text = context.getString(R.string.player_in_cart, quantityInCart)
-            binding.btnAdd.isEnabled = quantityInCart < item.availableQuantity
+            binding.btnAdd.isEnabled = quantityInCart < Cart.limitFor(item)
 
             binding.root.setOnClickListener { onClick(item) }
             binding.btnAdd.setOnClickListener { onAdd(item) }

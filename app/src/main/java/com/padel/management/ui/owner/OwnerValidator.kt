@@ -1,5 +1,7 @@
 package com.padel.management.ui.owner
 
+import com.padel.management.data.model.Category
+import com.padel.management.data.model.Equipment
 import java.util.Calendar
 import java.util.TimeZone
 
@@ -7,6 +9,34 @@ import java.util.TimeZone
 object OwnerValidator {
 
     fun isValidName(name: String): Boolean = name.trim().isNotEmpty()
+
+    /** True when another category (not [categoryId]) already uses [name], ignoring capital letters. */
+    fun isDuplicateCategory(categories: List<Category>, categoryId: String?, name: String): Boolean =
+        categories.any { it.id != categoryId && it.name.trim().equals(name.trim(), ignoreCase = true) }
+
+    /**
+     * Why this equipment cannot be saved, or null when it is fine. A barcode must be unique
+     * (empty is allowed). A name must be unique inside its category.
+     */
+    fun duplicateEquipmentProblem(
+        all: List<Equipment>,
+        equipmentId: String?,
+        name: String,
+        categoryId: String,
+        barcode: String
+    ): String? {
+        val others = all.filter { it.id != equipmentId }
+        val cleanBarcode = barcode.trim()
+        if (cleanBarcode.isNotEmpty()) {
+            others.firstOrNull { it.barcode.trim() == cleanBarcode }?.let {
+                return "This barcode is already used by ${it.name}"
+            }
+        }
+        val sameName = others.any {
+            it.categoryId == categoryId && it.name.trim().equals(name.trim(), ignoreCase = true)
+        }
+        return if (sameName) "This category already has an item with this name" else null
+    }
 
     fun isValidCategoryId(categoryId: String): Boolean = categoryId.isNotBlank()
 
