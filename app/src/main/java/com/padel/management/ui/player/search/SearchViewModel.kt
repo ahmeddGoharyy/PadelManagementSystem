@@ -49,6 +49,19 @@ class SearchViewModel : ViewModel() {
             .addOnFailureListener { _results.value = UiState.Error(it.localizedMessage) }
     }
 
+    /**
+     * Downloads the products again without showing the spinner, so the stock numbers
+     * are up to date (for example after the user rented something).
+     * If it fails, the list that is already on screen stays.
+     */
+    fun refresh() {
+        repository.getAllEquipment()
+            .addOnSuccessListener { products ->
+                allProducts = products
+                showResults()
+            }
+    }
+
     /** Called on every letter the user types. */
     fun search(text: String) {
         query = text
