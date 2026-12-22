@@ -23,7 +23,7 @@
 **Player (7):** Home (categories) · Category Products · Product Details · Search · Barcode Scanner · Cart · My Rentals
 **Owner (5):** Dashboard · Categories · Equipment List · Add/Edit Equipment · Date Report (+ mark returned)
 
-## Task Split
+## Task Split (who built it)
 | Member | Part |
 |---|---|
 | **M1** | Firebase init, schema, models, security rules, sample data |
@@ -31,6 +31,19 @@
 | **M3** | Player: Home, Categories, Product Details, Cart (add/edit qty/total), Submit rental, My Rentals |
 | **M4** | Search: text, voice, barcode scanner |
 | **M5** | Owner: Dashboard, Categories, Equipment CRUD (price/qty), Mark returned, Date report |
+
+## Who explains what (for study and presentation)
+This does not change who wrote the code; Git history shows that.
+
+| Member | Kotlin files | Explains |
+|---|---|---|
+| **M1 Hagras** (9) | `FirebaseProvider`, `RentalTransactions`, `Category`, `Equipment`, `Rental`, `User`, `Constants`, `OwnerReportActivity`, `OwnerReportAdapter` | Firebase, shared data, rules, date report |
+| **M2 Gohary** (8) | `SplashActivity`, `LoginActivity`, `SignUpActivity`, `ForgotPasswordActivity`, `AuthRepository`, `AuthUi`, `AuthValidator`, `SessionPrefs` | Login, sign-up, remember me, password reset |
+| **M3 Karim** (9) | `ProductDetailsActivity`, `CartActivity`, `CartAdapter`, `MyRentalsActivity`, `RentalAdapter`, `Cart`, `CartRepository`, `PlayerRentalRepository`, `PlayerUi` | Product details, cart, my rentals |
+| **M4 Mostafa** (8) | `SearchActivity`, `SearchFilter`, `SearchRepository`, `HomeActivity`, `CategoryAdapter`, `CategoryProductsActivity`, `EquipmentAdapter`, `CatalogRepository` | Search, home, category products |
+| **M5 Ahmed Ayman** (9) | `OwnerDashboardActivity`, `OwnerCategoriesActivity`, `OwnerCategoryAdapter`, `OwnerEquipmentListActivity`, `OwnerEquipmentAdapter`, `AddEditEquipmentActivity`, `OwnerRepository`, `OwnerValidator`, `OwnerPhotoPicker` | Owner dashboard, categories, equipment |
+
+Study prompts for each member: [docs/team-prompts.md](docs/team-prompts.md)
 
 ## GitHub
 Branch per member (`feature/firebase`, `feature/auth`, `feature/player`, `feature/search`, `feature/owner`) → Pull Request → review → merge to `main`.
