@@ -30,6 +30,12 @@ class AddEditEquipmentViewModel(
     private val _saveState = MutableLiveData<SaveEquipmentState>(SaveEquipmentState.Idle)
     val saveState: LiveData<SaveEquipmentState> = _saveState
 
+    // Form values that are not kept by a text field. They live here so that rotating
+    // the phone or opening the gallery does not lose what the owner has entered.
+    var formPopulated = false
+    var selectedCategoryId = ""
+    val imageUrl = MutableLiveData("")
+
     fun load(equipmentId: String?) {
         _formData.value = UiState.Loading
         repository.getCategories()

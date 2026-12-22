@@ -2,9 +2,11 @@ package com.padel.management.ui.owner.dashboard
 
 import android.content.Context
 import android.content.Intent
+import android.graphics.Color
 import android.os.Bundle
 import android.view.Menu
 import android.view.MenuItem
+import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
@@ -13,6 +15,7 @@ import com.padel.management.R
 import com.padel.management.databinding.ActivityOwnerDashboardBinding
 import com.padel.management.ui.auth.confirmLogout
 import com.padel.management.ui.owner.categories.OwnerCategoriesActivity
+import com.padel.management.ui.owner.equipment.AddEditEquipmentActivity
 import com.padel.management.ui.owner.equipment.OwnerEquipmentListActivity
 import com.padel.management.ui.owner.report.OwnerReportActivity
 import com.padel.management.ui.player.UiState
@@ -29,21 +32,24 @@ class OwnerDashboardActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        enableEdgeToEdge(statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT))
         binding = ActivityOwnerDashboardBinding.inflate(layoutInflater)
         setContentView(binding.root)
         setSupportActionBar(binding.toolbar)
         applySystemBarInsets(binding.root, top = binding.appBar, bottom = binding.scrollContent)
 
         binding.btnRetry.setOnClickListener { viewModel.loadSummary() }
-        binding.cardCategories.setOnClickListener {
-            startActivity(OwnerCategoriesActivity.intent(this))
+        binding.btnQuickAdd.setOnClickListener {
+            startActivity(AddEditEquipmentActivity.addIntent(this))
         }
-        binding.cardEquipment.setOnClickListener {
-            startActivity(OwnerEquipmentListActivity.intent(this))
+        for (card in listOf(binding.cardCategories, binding.cardStatCategories)) {
+            card.setOnClickListener { startActivity(OwnerCategoriesActivity.intent(this)) }
         }
-        binding.cardReport.setOnClickListener {
-            startActivity(OwnerReportActivity.intent(this))
+        for (card in listOf(binding.cardEquipment, binding.cardStatEquipment)) {
+            card.setOnClickListener { startActivity(OwnerEquipmentListActivity.intent(this)) }
+        }
+        for (card in listOf(binding.cardReport, binding.cardStatRentals)) {
+            card.setOnClickListener { startActivity(OwnerReportActivity.intent(this)) }
         }
 
         viewModel.summary.observe(this, ::renderSummary)
@@ -76,10 +82,7 @@ class OwnerDashboardActivity : AppCompatActivity() {
                 binding.tvCategoriesCount.text = data.categoriesCount.toString()
                 binding.tvEquipmentCount.text = data.equipmentCount.toString()
                 binding.tvActiveRentalsCount.text = data.activeRentalsCount.toString()
-                binding.tvAvailableUnits.text = getString(
-                    R.string.owner_stat_units_available,
-                    data.totalAvailableUnits
-                )
+                binding.tvAvailableUnits.text = data.totalAvailableUnits.toString()
             }
             is UiState.Error -> {
                 binding.tvError.text = state.message ?: getString(R.string.owner_error_dashboard)

@@ -7,6 +7,7 @@ import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.padel.management.data.model.Category
 import com.padel.management.databinding.ItemCategoryBinding
+import com.padel.management.ui.Photos
 import com.padel.management.ui.player.categoryIcon
 
 class CategoryAdapter(
@@ -21,6 +22,7 @@ class CategoryAdapter(
     inner class ViewHolder(private val binding: ItemCategoryBinding) : RecyclerView.ViewHolder(binding.root) {
         fun bind(category: Category) {
             binding.tvIcon.text = categoryIcon("${category.id} ${category.name}")
+            Photos.show(category.imageUrl, binding.ivPhoto, binding.tvIcon)
             binding.tvName.text = category.name
             binding.root.setOnClickListener { onClick(category) }
         }

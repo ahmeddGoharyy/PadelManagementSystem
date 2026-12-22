@@ -46,11 +46,9 @@ class OwnerReportAdapter(
             binding.tvStatus.text = context.getString(
                 if (isRented) R.string.owner_status_rented else R.string.owner_status_returned
             )
-            binding.tvStatus.setTextColor(
-                ContextCompat.getColor(
-                    context,
-                    if (isRented) R.color.owner_status_rented else R.color.owner_status_returned
-                )
+            binding.tvStatus.backgroundTintList = ContextCompat.getColorStateList(
+                context,
+                if (isRented) R.color.owner_status_rented else R.color.owner_status_returned
             )
 
             binding.tvTotal.text = formatPrice(rental.totalCost)

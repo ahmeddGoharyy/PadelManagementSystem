@@ -10,6 +10,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.padel.management.R
 import com.padel.management.data.model.Equipment
 import com.padel.management.databinding.ItemEquipmentBinding
+import com.padel.management.ui.Photos
 
 /**
  * A list of equipment with price, stock and an "Add" button.
@@ -44,6 +45,7 @@ class EquipmentAdapter(
             val quantityInCart = inCart[item.id] ?: 0
 
             binding.tvIcon.text = categoryIcon(item.categoryId)
+            Photos.show(item.imageUrl, binding.ivPhoto, binding.tvIcon)
             binding.tvName.text = item.name
             binding.tvPrice.text = context.getString(R.string.player_price_per_day, formatPrice(item.pricePerDay))
             binding.tvStock.text = if (inStock) {
@@ -51,8 +53,8 @@ class EquipmentAdapter(
             } else {
                 context.getString(R.string.player_out_of_stock)
             }
-            binding.tvStock.setTextColor(
-                ContextCompat.getColor(context, if (inStock) R.color.primary else R.color.player_error)
+            binding.tvStock.backgroundTintList = ContextCompat.getColorStateList(
+                context, if (inStock) R.color.player_success else R.color.player_error
             )
             binding.tvInCart.isVisible = quantityInCart > 0
             binding.tvInCart.text = context.getString(R.string.player_in_cart, quantityInCart)

@@ -6,7 +6,8 @@
     <string name="owner_stat_categories">Categories</string>
     <string name="owner_stat_equipment">Equipment</string>
     <string name="owner_stat_active_rentals">Active Rentals</string>
-    <string name="owner_stat_units_available">%1$d total units currently available</string>
+    <string name="owner_stat_units_available">units available to rent right now</string>
+    <string name="owner_stat_loading">–</string>
     <string name="owner_section_manage">Management</string>
     <string name="owner_action_categories_title">Manage Categories</string>
     <string name="owner_action_categories_desc">Create, rename, or remove equipment categories</string>
@@ -18,10 +19,18 @@
     <string name="owner_back">Back</string>
     <string name="owner_save">Save</string>
     <string name="owner_cancel">Cancel</string>
-    <string name="owner_edit">Edit</string>
     <string name="owner_delete">Delete</string>
     <string name="owner_error_dashboard">Could not load dashboard summary</string>
     <string name="owner_error_action">Action failed, please try again</string>
+
+    <!-- Photos -->
+    <string name="owner_photo_choose">Add a photo</string>
+    <string name="owner_photo_hint">Optional. Tap to choose from your phone.</string>
+    <string name="owner_photo_change">Change photo</string>
+    <string name="owner_photo_remove">Remove</string>
+    <string name="owner_photo_error">Could not use that photo. Try another one.</string>
+    <string name="owner_edit_named">Edit %1$s</string>
+    <string name="owner_delete_named">Delete %1$s</string>
 
     <!-- Categories -->
     <string name="owner_categories_title">Manage Categories</string>
@@ -30,9 +39,7 @@
     <string name="owner_add_category">Add Category</string>
     <string name="owner_edit_category">Edit Category</string>
     <string name="owner_category_name_hint">Category name</string>
-    <string name="owner_image_url_hint">Image URL (optional)</string>
     <string name="owner_error_category_name">Enter a category name</string>
-    <string name="owner_error_image_url">Enter a valid http:// or https:// URL</string>
     <string name="owner_category_added">Category added</string>
     <string name="owner_category_updated">Category updated</string>
     <string name="owner_category_deleted">Category deleted</string>
@@ -49,6 +56,7 @@
     <string name="owner_save_equipment">Save Equipment</string>
     <string name="owner_equipment_price_per_day">%1$s / day</string>
     <string name="owner_equipment_stock">In stock: %1$d</string>
+    <string name="owner_equipment_out_of_stock">Out of stock</string>
     <string name="owner_equipment_barcode_label">Barcode: %1$s</string>
     <string name="owner_equipment_deleted">Equipment deleted</string>
     <string name="owner_delete_equipment_title">Delete equipment?</string>

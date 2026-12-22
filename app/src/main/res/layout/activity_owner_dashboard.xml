@@ -17,6 +17,7 @@
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
             android:theme="@style/ThemeOverlay.Material3.Dark.ActionBar"
+            app:popupTheme="@style/ThemeOverlay.Screens.LogoutMenu"
             app:title="@string/owner_dashboard_title" />
     </com.google.android.material.appbar.AppBarLayout>
 
@@ -76,35 +77,81 @@
                     android:text="@string/owner_retry" />
             </LinearLayout>
 
-            <LinearLayout
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.Screens.Card"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
+                app:cardBackgroundColor="@color/primary"
+                app:strokeWidth="0dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="20dp">
+
+                    <TextView
+                        android:id="@+id/tvAvailableUnits"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/owner_stat_loading"
+                        android:textAppearance="?attr/textAppearanceDisplaySmall"
+                        android:textColor="@color/secondary"
+                        android:textStyle="bold"
+                        tools:text="64" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/owner_stat_units_available"
+                        android:textAppearance="?attr/textAppearanceBodyMedium"
+                        android:textColor="@color/owner_on_dark_secondary" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnQuickAdd"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:backgroundTint="@color/secondary"
+                        android:text="@string/owner_add_equipment"
+                        android:textColor="@color/black"
+                        app:icon="@drawable/ic_owner_add"
+                        app:iconGravity="textStart"
+                        app:iconTint="@color/black" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
                 android:baselineAligned="false"
                 android:orientation="horizontal">
 
                 <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cardStatCategories"
+                    style="@style/Widget.Screens.Card"
                     android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginEnd="6dp"
+                    android:layout_height="match_parent"
                     android:layout_weight="1"
-                    app:cardBackgroundColor="@color/owner_surface_subtle"
-                    app:cardElevation="0dp"
-                    app:strokeColor="@color/owner_card_stroke"
-                    app:strokeWidth="1dp">
+                    android:clickable="true"
+                    android:focusable="true">
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:gravity="center"
                         android:orientation="vertical"
-                        android:padding="12dp">
+                        android:paddingHorizontal="4dp"
+                        android:paddingVertical="16dp">
 
                         <TextView
                             android:id="@+id/tvCategoriesCount"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:textAppearance="?attr/textAppearanceHeadlineSmall"
+                            android:text="@string/owner_stat_loading"
+                            android:textAppearance="?attr/textAppearanceHeadlineMedium"
                             android:textStyle="bold"
                             tools:text="5" />
 
@@ -112,6 +159,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
+                            android:gravity="center"
                             android:text="@string/owner_stat_categories"
                             android:textAppearance="?attr/textAppearanceLabelMedium"
                             android:textColor="@color/owner_text_secondary" />
@@ -119,34 +167,37 @@
                 </com.google.android.material.card.MaterialCardView>
 
                 <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cardStatEquipment"
+                    style="@style/Widget.Screens.Card"
                     android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginHorizontal="3dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginHorizontal="8dp"
                     android:layout_weight="1"
-                    app:cardBackgroundColor="@color/owner_surface_subtle"
-                    app:cardElevation="0dp"
-                    app:strokeColor="@color/owner_card_stroke"
-                    app:strokeWidth="1dp">
+                    android:clickable="true"
+                    android:focusable="true">
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:gravity="center"
                         android:orientation="vertical"
-                        android:padding="12dp">
+                        android:paddingHorizontal="4dp"
+                        android:paddingVertical="16dp">
 
                         <TextView
                             android:id="@+id/tvEquipmentCount"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:textAppearance="?attr/textAppearanceHeadlineSmall"
+                            android:text="@string/owner_stat_loading"
+                            android:textAppearance="?attr/textAppearanceHeadlineMedium"
                             android:textStyle="bold"
-                            tools:text="18" />
+                            tools:text="5" />
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
+                            android:gravity="center"
                             android:text="@string/owner_stat_equipment"
                             android:textAppearance="?attr/textAppearanceLabelMedium"
                             android:textColor="@color/owner_text_secondary" />
@@ -154,51 +205,43 @@
                 </com.google.android.material.card.MaterialCardView>
 
                 <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cardStatRentals"
+                    style="@style/Widget.Screens.Card"
                     android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="6dp"
+                    android:layout_height="match_parent"
                     android:layout_weight="1"
-                    app:cardBackgroundColor="@color/owner_surface_subtle"
-                    app:cardElevation="0dp"
-                    app:strokeColor="@color/owner_card_stroke"
-                    app:strokeWidth="1dp">
+                    android:clickable="true"
+                    android:focusable="true">
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:gravity="center"
                         android:orientation="vertical"
-                        android:padding="12dp">
+                        android:paddingHorizontal="4dp"
+                        android:paddingVertical="16dp">
 
                         <TextView
                             android:id="@+id/tvActiveRentalsCount"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:textAppearance="?attr/textAppearanceHeadlineSmall"
+                            android:text="@string/owner_stat_loading"
+                            android:textAppearance="?attr/textAppearanceHeadlineMedium"
                             android:textColor="@color/owner_status_rented"
                             android:textStyle="bold"
-                            tools:text="3" />
+                            tools:text="5" />
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
+                            android:gravity="center"
                             android:text="@string/owner_stat_active_rentals"
                             android:textAppearance="?attr/textAppearanceLabelMedium"
                             android:textColor="@color/owner_text_secondary" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
             </LinearLayout>
-
-            <TextView
-                android:id="@+id/tvAvailableUnits"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:gravity="center"
-                android:textAppearance="?attr/textAppearanceBodySmall"
-                android:textColor="@color/owner_text_secondary"
-                tools:text="64 total units currently available" />
 
             <TextView
                 android:layout_width="match_parent"
@@ -210,106 +253,175 @@
                 android:textStyle="bold" />
 
             <com.google.android.material.card.MaterialCardView
-                android:id="@+id/cardCategories"
+                android:id="@+id/cardEquipment"
+                style="@style/Widget.Screens.Card"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="12dp"
                 android:clickable="true"
-                android:focusable="true"
-                app:cardElevation="1dp"
-                app:strokeColor="@color/owner_card_stroke"
-                app:strokeWidth="1dp">
+                android:focusable="true">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
                     android:padding="16dp">
 
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="@string/owner_action_categories_title"
-                        android:textAppearance="?attr/textAppearanceTitleMedium"
-                        android:textStyle="bold" />
+                    <ImageView
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:background="@drawable/bg_owner_icon"
+                        android:importantForAccessibility="no"
+                        android:padding="12dp"
+                        android:src="@drawable/ic_owner_inventory"
+                        app:tint="@color/black" />
 
-                    <TextView
-                        android:layout_width="match_parent"
+                    <LinearLayout
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:text="@string/owner_action_categories_desc"
-                        android:textAppearance="?attr/textAppearanceBodyMedium"
-                        android:textColor="@color/owner_text_secondary" />
+                        android:layout_marginHorizontal="14dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/owner_action_equipment_title"
+                            android:textAppearance="?attr/textAppearanceTitleMedium"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:text="@string/owner_action_equipment_desc"
+                            android:textAppearance="?attr/textAppearanceBodySmall"
+                            android:textColor="@color/owner_text_secondary" />
+                    </LinearLayout>
+
+                    <ImageView
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_owner_chevron"
+                        app:tint="@color/owner_text_secondary" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
             <com.google.android.material.card.MaterialCardView
-                android:id="@+id/cardEquipment"
+                android:id="@+id/cardCategories"
+                style="@style/Widget.Screens.Card"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="12dp"
                 android:clickable="true"
-                android:focusable="true"
-                app:cardElevation="1dp"
-                app:strokeColor="@color/owner_card_stroke"
-                app:strokeWidth="1dp">
+                android:focusable="true">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
                     android:padding="16dp">
 
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="@string/owner_action_equipment_title"
-                        android:textAppearance="?attr/textAppearanceTitleMedium"
-                        android:textStyle="bold" />
+                    <ImageView
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:background="@drawable/bg_owner_icon"
+                        android:importantForAccessibility="no"
+                        android:padding="12dp"
+                        android:src="@drawable/ic_owner_category"
+                        app:tint="@color/black" />
 
-                    <TextView
-                        android:layout_width="match_parent"
+                    <LinearLayout
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:text="@string/owner_action_equipment_desc"
-                        android:textAppearance="?attr/textAppearanceBodyMedium"
-                        android:textColor="@color/owner_text_secondary" />
+                        android:layout_marginHorizontal="14dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/owner_action_categories_title"
+                            android:textAppearance="?attr/textAppearanceTitleMedium"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:text="@string/owner_action_categories_desc"
+                            android:textAppearance="?attr/textAppearanceBodySmall"
+                            android:textColor="@color/owner_text_secondary" />
+                    </LinearLayout>
+
+                    <ImageView
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_owner_chevron"
+                        app:tint="@color/owner_text_secondary" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardReport"
+                style="@style/Widget.Screens.Card"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginBottom="12dp"
                 android:clickable="true"
-                android:focusable="true"
-                app:cardElevation="1dp"
-                app:strokeColor="@color/owner_card_stroke"
-                app:strokeWidth="1dp">
+                android:focusable="true">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
                     android:padding="16dp">
 
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="@string/owner_action_report_title"
-                        android:textAppearance="?attr/textAppearanceTitleMedium"
-                        android:textStyle="bold" />
+                    <ImageView
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:background="@drawable/bg_owner_icon"
+                        android:importantForAccessibility="no"
+                        android:padding="12dp"
+                        android:src="@drawable/ic_owner_report"
+                        app:tint="@color/black" />
 
-                    <TextView
-                        android:layout_width="match_parent"
+                    <LinearLayout
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:text="@string/owner_action_report_desc"
-                        android:textAppearance="?attr/textAppearanceBodyMedium"
-                        android:textColor="@color/owner_text_secondary" />
+                        android:layout_marginHorizontal="14dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/owner_action_report_title"
+                            android:textAppearance="?attr/textAppearanceTitleMedium"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:text="@string/owner_action_report_desc"
+                            android:textAppearance="?attr/textAppearanceBodySmall"
+                            android:textColor="@color/owner_text_secondary" />
+                    </LinearLayout>
+
+                    <ImageView
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_owner_chevron"
+                        app:tint="@color/owner_text_secondary" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
-
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 

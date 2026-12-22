@@ -2,8 +2,14 @@ package com.padel.management.ui.owner.categories
 
 import android.content.Context
 import android.content.Intent
+import android.graphics.Color
+import android.net.Uri
 import android.os.Bundle
+import android.widget.Toast
+import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
@@ -15,7 +21,10 @@ import com.padel.management.R
 import com.padel.management.data.model.Category
 import com.padel.management.databinding.ActivityOwnerCategoriesBinding
 import com.padel.management.databinding.DialogOwnerCategoryBinding
+import com.padel.management.ui.Photos
 import com.padel.management.ui.owner.OwnerValidator
+import com.padel.management.ui.owner.setUp
+import com.padel.management.ui.owner.showPhoto
 import com.padel.management.ui.player.UiState
 import com.padel.management.ui.player.applySystemBarInsets
 
@@ -32,9 +41,15 @@ class OwnerCategoriesActivity : AppCompatActivity() {
         onDelete = { confirmDelete(it) }
     )
 
+    /** Receives the photo picked for the open category dialog. */
+    private var onPhotoPicked: ((Uri) -> Unit)? = null
+    private val photoPicker = registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri != null) onPhotoPicked?.invoke(uri)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        enableEdgeToEdge(statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT))
         binding = ActivityOwnerCategoriesBinding.inflate(layoutInflater)
         setContentView(binding.root)
         applySystemBarInsets(
@@ -80,10 +95,21 @@ class OwnerCategoriesActivity : AppCompatActivity() {
 
     private fun showCategoryDialog(existing: Category?) {
         val dialogBinding = DialogOwnerCategoryBinding.inflate(layoutInflater)
-        if (existing != null) {
-            dialogBinding.etName.setText(existing.name)
-            dialogBinding.etImageUrl.setText(existing.imageUrl)
-        }
+        val photo = dialogBinding.photo
+        var imageUrl = existing?.imageUrl.orEmpty()
+        dialogBinding.etName.setText(existing?.name)
+        photo.showPhoto(imageUrl)
+        photo.setUp(
+            onChoose = {
+                photoPicker.launch(
+                    PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                )
+            },
+            onRemove = {
+                imageUrl = ""
+                photo.showPhoto(imageUrl)
+            }
+        )
 
         val titleRes = if (existing == null) R.string.owner_add_category else R.string.owner_edit_category
         val dialog = MaterialAlertDialogBuilder(this)
@@ -96,24 +122,10 @@ class OwnerCategoriesActivity : AppCompatActivity() {
         dialog.setOnShowListener {
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
                 val name = dialogBinding.etName.text?.toString().orEmpty()
-                val imageUrl = dialogBinding.etImageUrl.text?.toString().orEmpty()
-
-                var valid = true
                 if (!OwnerValidator.isValidName(name)) {
                     dialogBinding.tilName.error = getString(R.string.owner_error_category_name)
-                    valid = false
-                } else {
-                    dialogBinding.tilName.error = null
+                    return@setOnClickListener
                 }
-
-                if (!OwnerValidator.isValidImageUrl(imageUrl)) {
-                    dialogBinding.tilImageUrl.error = getString(R.string.owner_error_image_url)
-                    valid = false
-                } else {
-                    dialogBinding.tilImageUrl.error = null
-                }
-
-                if (!valid) return@setOnClickListener
 
                 if (existing == null) {
                     viewModel.addCategory(name, imageUrl)
@@ -123,6 +135,22 @@ class OwnerCategoriesActivity : AppCompatActivity() {
                 dialog.dismiss()
             }
         }
+        onPhotoPicked = { uri ->
+            val saveButton = dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+            photo.progressPhoto.isVisible = true
+            saveButton.isEnabled = false
+            Photos.encode(this, uri) { encoded ->
+                photo.progressPhoto.isVisible = false
+                saveButton.isEnabled = true
+                if (encoded == null) {
+                    Toast.makeText(this, R.string.owner_photo_error, Toast.LENGTH_LONG).show()
+                } else {
+                    imageUrl = encoded
+                    photo.showPhoto(imageUrl)
+                }
+            }
+        }
+        dialog.setOnDismissListener { onPhotoPicked = null }
         dialog.show()
     }
 

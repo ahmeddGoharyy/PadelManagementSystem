@@ -2,18 +2,29 @@ package com.padel.management.ui.owner.equipment
 
 import android.content.Context
 import android.content.Intent
+import android.graphics.Color
+import android.net.Uri
 import android.os.Bundle
 import android.widget.ArrayAdapter
+import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
+import androidx.core.view.updatePadding
 import com.google.android.material.snackbar.Snackbar
 import com.padel.management.R
 import com.padel.management.data.model.Category
 import com.padel.management.data.model.Equipment
 import com.padel.management.databinding.ActivityAddEditEquipmentBinding
+import com.padel.management.ui.Photos
 import com.padel.management.ui.owner.OwnerValidator
+import com.padel.management.ui.owner.setUp
+import com.padel.management.ui.owner.showPhoto
 import com.padel.management.ui.player.UiState
 import com.padel.management.ui.player.applySystemBarInsets
 
@@ -34,15 +45,24 @@ class AddEditEquipmentActivity : AppCompatActivity() {
 
     private var equipmentId: String? = null
     private var categories: List<Category> = emptyList()
-    private var selectedCategoryId: String = ""
-    private var formPopulated: Boolean = false
+
+    private val photoPicker = registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri != null) usePhoto(uri)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        enableEdgeToEdge(statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT))
         binding = ActivityAddEditEquipmentBinding.inflate(layoutInflater)
         setContentView(binding.root)
-        applySystemBarInsets(binding.root, top = binding.appBar, bottom = binding.scrollForm)
+        applySystemBarInsets(binding.root, top = binding.appBar, bottom = binding.bottomBar)
+        // Keep the fields and Save above the keyboard. The bottom bar already allows for the navigation bar.
+        ViewCompat.setOnApplyWindowInsetsListener(binding.groupForm) { form, insets ->
+            val keyboard = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom
+            val navigationBar = insets.getInsets(WindowInsetsCompat.Type.systemBars()).bottom
+            form.updatePadding(bottom = (keyboard - navigationBar).coerceAtLeast(0))
+            insets
+        }
 
         equipmentId = intent.getStringExtra(EXTRA_EQUIPMENT_ID)
         binding.toolbar.title = getString(
@@ -55,29 +75,55 @@ class AddEditEquipmentActivity : AppCompatActivity() {
         viewModel.formData.observe(this, ::renderFormData)
         viewModel.saveState.observe(this, ::renderSaveState)
 
-        if (savedInstanceState == null) {
+        viewModel.imageUrl.observe(this) { binding.photo.showPhoto(it) }
+        binding.photo.setUp(
+            onChoose = {
+                photoPicker.launch(
+                    PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                )
+            },
+            onRemove = { viewModel.imageUrl.value = "" }
+        )
+
+        if (viewModel.formData.value == null) {
             viewModel.load(equipmentId)
+        }
+    }
+
+    private fun usePhoto(uri: Uri) {
+        binding.photo.progressPhoto.isVisible = true
+        binding.btnSave.isEnabled = false
+        Photos.encode(this, uri) { encoded ->
+            binding.photo.progressPhoto.isVisible = false
+            binding.btnSave.isEnabled = true
+            if (encoded == null) {
+                Snackbar.make(binding.root, R.string.owner_photo_error, Snackbar.LENGTH_LONG)
+                    .setAnchorView(binding.bottomBar)
+                    .show()
+            } else {
+                viewModel.imageUrl.value = encoded
+            }
         }
     }
 
     private fun renderFormData(state: UiState<EquipmentFormData>) {
         binding.progressLoad.isVisible = state is UiState.Loading
         binding.groupError.isVisible = state is UiState.Error
-        binding.scrollForm.isVisible = state is UiState.Success
+        binding.groupForm.isVisible = state is UiState.Success
 
         when (state) {
             is UiState.Success -> {
                 categories = state.data.categories
                 if (categories.isEmpty()) {
-                    binding.scrollForm.isVisible = false
+                    binding.groupForm.isVisible = false
                     binding.groupError.isVisible = true
                     binding.tvError.text = getString(R.string.owner_equipment_need_category)
                     return
                 }
                 bindCategoryDropdown(categories)
-                if (!formPopulated) {
+                if (!viewModel.formPopulated) {
                     populateFields(state.data.equipment)
-                    formPopulated = true
+                    viewModel.formPopulated = true
                 }
             }
             is UiState.Error -> {
@@ -92,15 +138,15 @@ class AddEditEquipmentActivity : AppCompatActivity() {
         val adapter = ArrayAdapter(this, android.R.layout.simple_list_item_1, names)
         binding.actvCategory.setAdapter(adapter)
         binding.actvCategory.setOnItemClickListener { _, _, position, _ ->
-            selectedCategoryId = list[position].id
+            viewModel.selectedCategoryId = list[position].id
             binding.tilCategory.error = null
         }
     }
 
     private fun populateFields(equipment: Equipment?) {
         if (equipment == null) {
-            if (categories.isNotEmpty() && selectedCategoryId.isBlank()) {
-                selectedCategoryId = categories.first().id
+            if (categories.isNotEmpty() && viewModel.selectedCategoryId.isBlank()) {
+                viewModel.selectedCategoryId = categories.first().id
                 binding.actvCategory.setText(categories.first().name, false)
             }
             return
@@ -109,11 +155,11 @@ class AddEditEquipmentActivity : AppCompatActivity() {
         binding.etPrice.setText(equipment.pricePerDay.toString())
         binding.etQuantity.setText(equipment.availableQuantity.toString())
         binding.etBarcode.setText(equipment.barcode)
-        binding.etImageUrl.setText(equipment.imageUrl)
+        viewModel.imageUrl.value = equipment.imageUrl
 
         val matchedCategory = categories.firstOrNull { it.id == equipment.categoryId }
         if (matchedCategory != null) {
-            selectedCategoryId = matchedCategory.id
+            viewModel.selectedCategoryId = matchedCategory.id
             binding.actvCategory.setText(matchedCategory.name, false)
         }
     }
@@ -123,7 +169,6 @@ class AddEditEquipmentActivity : AppCompatActivity() {
         val priceText = binding.etPrice.text?.toString().orEmpty()
         val quantityText = binding.etQuantity.text?.toString().orEmpty()
         val barcode = binding.etBarcode.text?.toString().orEmpty()
-        val imageUrl = binding.etImageUrl.text?.toString().orEmpty()
 
         var valid = true
         if (!OwnerValidator.isValidName(name)) {
@@ -133,7 +178,7 @@ class AddEditEquipmentActivity : AppCompatActivity() {
             binding.tilName.error = null
         }
 
-        if (!OwnerValidator.isValidCategoryId(selectedCategoryId)) {
+        if (!OwnerValidator.isValidCategoryId(viewModel.selectedCategoryId)) {
             binding.tilCategory.error = getString(R.string.owner_error_equipment_category)
             valid = false
         } else {
@@ -156,23 +201,16 @@ class AddEditEquipmentActivity : AppCompatActivity() {
             binding.tilQuantity.error = null
         }
 
-        if (!OwnerValidator.isValidImageUrl(imageUrl)) {
-            binding.tilImageUrl.error = getString(R.string.owner_error_image_url)
-            valid = false
-        } else {
-            binding.tilImageUrl.error = null
-        }
-
         if (!valid) return
 
         viewModel.save(
             equipmentId = equipmentId,
             name = name,
-            categoryId = selectedCategoryId,
+            categoryId = viewModel.selectedCategoryId,
             pricePerDay = price!!,
             availableQuantity = quantity!!,
             barcode = barcode,
-            imageUrl = imageUrl
+            imageUrl = viewModel.imageUrl.value.orEmpty()
         )
     }
 
@@ -187,7 +225,7 @@ class AddEditEquipmentActivity : AppCompatActivity() {
                     binding.root,
                     state.message ?: getString(R.string.owner_error_action),
                     Snackbar.LENGTH_LONG
-                ).show()
+                ).setAnchorView(binding.bottomBar).show()
             }
             SaveEquipmentState.Idle, SaveEquipmentState.Saving -> Unit
         }

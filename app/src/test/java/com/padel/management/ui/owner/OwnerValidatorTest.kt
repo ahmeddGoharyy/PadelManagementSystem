@@ -36,16 +36,6 @@ class OwnerValidatorTest {
     }
 
     @Test
-    fun imageUrl_allowsBlankOrHttpUrls() {
-        assertTrue(OwnerValidator.isValidImageUrl(""))
-        assertTrue(OwnerValidator.isValidImageUrl("   "))
-        assertTrue(OwnerValidator.isValidImageUrl("https://example.com/racket.jpg"))
-        assertTrue(OwnerValidator.isValidImageUrl("http://example.com/ball.png"))
-        assertFalse(OwnerValidator.isValidImageUrl("ftp://example.com/img.png"))
-        assertFalse(OwnerValidator.isValidImageUrl("not-a-url"))
-    }
-
-    @Test
     fun dayBoundsMillis_returnsFullUtcDay() {
         val utc = TimeZone.getTimeZone("UTC")
         // 2026-05-10 14:30:00 UTC -> 2026-05-10 00:00:00 to 2026-05-11 00:00:00 UTC

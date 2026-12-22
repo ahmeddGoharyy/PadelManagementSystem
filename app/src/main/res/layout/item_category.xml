@@ -1,40 +1,54 @@
 <?xml version="1.0" encoding="utf-8"?>
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
-    style="?attr/materialCardViewElevatedStyle"
+    style="@style/Widget.Screens.Card"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_margin="6dp"
     android:clickable="true"
-    android:focusable="true"
-    app:cardCornerRadius="16dp">
+    android:focusable="true">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:gravity="center"
-        android:orientation="vertical"
-        android:paddingVertical="24dp"
-        android:paddingHorizontal="12dp">
+        android:orientation="vertical">
 
-        <TextView
-            android:id="@+id/tvIcon"
-            android:layout_width="72dp"
-            android:layout_height="72dp"
-            android:background="@drawable/bg_player_circle"
-            android:gravity="center"
-            android:textSize="36sp"
-            tools:text="🎾" />
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="120dp">
 
+            <TextView
+                android:id="@+id/tvIcon"
+                android:layout_width="80dp"
+                android:layout_height="80dp"
+                android:layout_gravity="center"
+                android:background="@drawable/bg_player_circle"
+                android:gravity="center"
+                android:importantForAccessibility="no"
+                android:textSize="40sp"
+                tools:text="🎾" />
+
+            <ImageView
+                android:id="@+id/ivPhoto"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:importantForAccessibility="no"
+                android:scaleType="centerCrop"
+                android:visibility="gone" />
+        </FrameLayout>
+
+        <!-- Always two lines high, so tiles in a row line up. -->
         <TextView
             android:id="@+id/tvName"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
+            android:ellipsize="end"
             android:gravity="center"
-            android:maxLines="2"
+            android:lines="2"
+            android:paddingHorizontal="12dp"
+            android:paddingBottom="8dp"
             android:textAppearance="?attr/textAppearanceTitleMedium"
+            android:textStyle="bold"
             tools:text="Padel Rackets" />
     </LinearLayout>
 

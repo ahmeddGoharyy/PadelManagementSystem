@@ -45,6 +45,9 @@
 
         <TextView
             android:id="@+id/tvEmpty"
+            android:drawablePadding="12dp"
+            app:drawableTint="@color/owner_text_secondary"
+            app:drawableTopCompat="@drawable/ic_owner_category"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
@@ -88,6 +91,7 @@
         android:layout_height="wrap_content"
         android:layout_gravity="bottom|end"
         android:layout_margin="16dp"
-        android:text="@string/owner_add_category" />
+        android:text="@string/owner_add_category"
+        app:icon="@drawable/ic_owner_add" />
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

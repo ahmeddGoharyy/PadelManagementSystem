@@ -1,8 +1,10 @@
 package com.padel.management.ui.player.home
 
+import android.graphics.Color
 import android.os.Bundle
 import android.view.Menu
 import android.view.MenuItem
+import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
@@ -29,7 +31,7 @@ class HomeActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        enableEdgeToEdge(statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT))
         binding = ActivityHomeBinding.inflate(layoutInflater)
         setContentView(binding.root)
         setSupportActionBar(binding.toolbar)
@@ -37,6 +39,7 @@ class HomeActivity : AppCompatActivity() {
 
         binding.rvCategories.layoutManager = GridLayoutManager(this, 2)
         binding.rvCategories.adapter = adapter
+        binding.cardSearch.setOnClickListener { startActivity(SearchActivity.intent(this)) }
         binding.btnRetry.setOnClickListener { viewModel.loadCategories() }
 
         viewModel.categories.observe(this, ::render)
@@ -50,10 +53,6 @@ class HomeActivity : AppCompatActivity() {
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean = when (item.itemId) {
-        R.id.action_search -> {
-            startActivity(SearchActivity.intent(this))
-            true
-        }
         R.id.action_my_rentals -> {
             startActivity(MyRentalsActivity.intent(this))
             true

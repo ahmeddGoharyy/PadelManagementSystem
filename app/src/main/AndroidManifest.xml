@@ -46,42 +46,53 @@
         <!-- Owner (M5) -->
         <activity
             android:name=".ui.owner.dashboard.OwnerDashboardActivity"
-            android:exported="false" />
+            android:exported="false"
+            android:theme="@style/Theme.PadelManagementSystem.Screens" />
         <activity
             android:name=".ui.owner.categories.OwnerCategoriesActivity"
-            android:exported="false" />
+            android:exported="false"
+            android:theme="@style/Theme.PadelManagementSystem.Screens" />
         <activity
             android:name=".ui.owner.equipment.OwnerEquipmentListActivity"
-            android:exported="false" />
+            android:exported="false"
+            android:theme="@style/Theme.PadelManagementSystem.Screens" />
         <activity
             android:name=".ui.owner.equipment.AddEditEquipmentActivity"
             android:exported="false"
+            android:theme="@style/Theme.PadelManagementSystem.Screens"
             android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".ui.owner.report.OwnerReportActivity"
-            android:exported="false" />
+            android:exported="false"
+            android:theme="@style/Theme.PadelManagementSystem.Screens" />
 
         <!-- Player (M3) -->
         <activity
             android:name=".ui.player.home.HomeActivity"
-            android:exported="false" />
+            android:exported="false"
+            android:theme="@style/Theme.PadelManagementSystem.Screens" />
         <activity
             android:name=".ui.player.category.CategoryProductsActivity"
-            android:exported="false" />
+            android:exported="false"
+            android:theme="@style/Theme.PadelManagementSystem.Screens" />
         <activity
             android:name=".ui.player.product.ProductDetailsActivity"
-            android:exported="false" />
+            android:exported="false"
+            android:theme="@style/Theme.PadelManagementSystem.Screens" />
         <activity
             android:name=".ui.player.cart.CartActivity"
-            android:exported="false" />
+            android:exported="false"
+            android:theme="@style/Theme.PadelManagementSystem.Screens" />
         <activity
             android:name=".ui.player.rentals.MyRentalsActivity"
-            android:exported="false" />
+            android:exported="false"
+            android:theme="@style/Theme.PadelManagementSystem.Screens" />
 
         <!-- Search (M4) -->
         <activity
             android:name=".ui.player.search.SearchActivity"
             android:exported="false"
+            android:theme="@style/Theme.PadelManagementSystem.Screens"
             android:windowSoftInputMode="stateVisible|adjustResize" />
 
         <!-- The barcode scanner screen comes from the zxing library. By default it is

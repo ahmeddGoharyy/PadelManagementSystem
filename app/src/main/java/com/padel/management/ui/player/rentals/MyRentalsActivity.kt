@@ -2,7 +2,9 @@ package com.padel.management.ui.player.rentals
 
 import android.content.Context
 import android.content.Intent
+import android.graphics.Color
 import android.os.Bundle
+import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
@@ -28,7 +30,7 @@ class MyRentalsActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        enableEdgeToEdge(statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT))
         binding = ActivityMyRentalsBinding.inflate(layoutInflater)
         setContentView(binding.root)
         applySystemBarInsets(binding.root, top = binding.appBar, bottom = binding.rvRentals)

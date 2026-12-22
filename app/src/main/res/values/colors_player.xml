@@ -3,4 +3,5 @@
 <resources>
     <color name="player_error">#FFC62828</color>
     <color name="player_accent">#FFE65100</color>
+    <color name="player_success">#FF2E7D32</color>
 </resources>

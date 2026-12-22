@@ -20,14 +20,6 @@ object OwnerValidator {
         return if (value >= 0) value else null
     }
 
-    /** Empty is allowed; non-empty values must be an http/https URL. */
-    fun isValidImageUrl(url: String): Boolean {
-        val trimmed = url.trim()
-        if (trimmed.isEmpty()) return true
-        return trimmed.startsWith("http://", ignoreCase = true) ||
-            trimmed.startsWith("https://", ignoreCase = true)
-    }
-
     /** Returns [startOfDay, startOfNextDay) in epoch millis for the day containing [dayMillis]. */
     fun dayBoundsMillis(
         dayMillis: Long,

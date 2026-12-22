@@ -2,8 +2,10 @@ package com.padel.management.ui.auth
 
 import android.app.Activity
 import android.content.Context
+import android.content.DialogInterface
 import android.content.Intent
 import androidx.annotation.StringRes
+import androidx.core.content.ContextCompat
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.firebase.FirebaseNetworkException
 import com.google.firebase.FirebaseTooManyRequestsException
@@ -70,4 +72,6 @@ fun Activity.confirmLogout() {
             finish()
         }
         .show()
+        .getButton(DialogInterface.BUTTON_POSITIVE)
+        .setTextColor(ContextCompat.getColor(this, R.color.owner_error))
 }

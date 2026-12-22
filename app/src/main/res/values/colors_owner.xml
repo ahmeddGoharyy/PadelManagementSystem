@@ -6,4 +6,7 @@
     <color name="owner_status_rented">#FFE65100</color>
     <color name="owner_status_returned">#FF2E7D32</color>
     <color name="owner_error">#FFC62828</color>
+    <color name="owner_background">#FFF6F7F6</color>
+    <color name="owner_accent_soft">#FFDDFBDE</color>
+    <color name="owner_on_dark_secondary">#FFBDBDBD</color>
 </resources>

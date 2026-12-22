@@ -37,7 +37,7 @@ class RentalAdapter : ListAdapter<Rental, RentalAdapter.ViewHolder>(Diff) {
                 if (returned) R.string.player_status_returned else R.string.player_status_rented
             )
             binding.tvStatus.backgroundTintList = ColorStateList.valueOf(
-                ContextCompat.getColor(context, if (returned) R.color.primary else R.color.player_accent)
+                ContextCompat.getColor(context, if (returned) R.color.player_success else R.color.player_accent)
             )
 
             binding.tvItems.text = rental.items.joinToString("\n") { item ->

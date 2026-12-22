@@ -5,8 +5,10 @@ import android.view.ViewGroup
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
+import com.padel.management.R
 import com.padel.management.data.model.Category
 import com.padel.management.databinding.ItemOwnerCategoryBinding
+import com.padel.management.ui.Photos
 import com.padel.management.ui.player.categoryIcon
 
 class OwnerCategoryAdapter(
@@ -32,8 +34,13 @@ class OwnerCategoryAdapter(
     ) : RecyclerView.ViewHolder(binding.root) {
 
         fun bind(category: Category) {
+            val context = binding.root.context
             binding.tvIcon.text = categoryIcon(category.name.ifBlank { category.id })
+            Photos.show(category.imageUrl, binding.ivPhoto, binding.tvIcon)
             binding.tvName.text = category.name
+            binding.btnEdit.contentDescription = context.getString(R.string.owner_edit_named, category.name)
+            binding.btnDelete.contentDescription = context.getString(R.string.owner_delete_named, category.name)
+            binding.root.setOnClickListener { onEdit(category) }
             binding.btnEdit.setOnClickListener { onEdit(category) }
             binding.btnDelete.setOnClickListener { onDelete(category) }
         }

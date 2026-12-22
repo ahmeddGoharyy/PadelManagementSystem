@@ -2,7 +2,9 @@ package com.padel.management.ui.player.product
 
 import android.content.Context
 import android.content.Intent
+import android.graphics.Color
 import android.os.Bundle
+import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
@@ -16,6 +18,7 @@ import com.padel.management.databinding.ActivityProductDetailsBinding
 import com.padel.management.ui.player.UiState
 import com.padel.management.ui.player.applySystemBarInsets
 import com.padel.management.ui.player.cart.CartActivity
+import com.padel.management.ui.Photos
 import com.padel.management.ui.player.categoryIcon
 import com.padel.management.ui.player.formatPrice
 import com.padel.management.ui.player.messageRes
@@ -37,10 +40,10 @@ class ProductDetailsActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        enableEdgeToEdge(statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT))
         binding = ActivityProductDetailsBinding.inflate(layoutInflater)
         setContentView(binding.root)
-        applySystemBarInsets(binding.root, top = binding.appBar, bottom = binding.scroll)
+        applySystemBarInsets(binding.root, top = binding.appBar, bottom = binding.bottomBar)
 
         binding.toolbar.setNavigationOnClickListener { finish() }
         binding.btnRetry.setOnClickListener { viewModel.loadProduct() }
@@ -62,7 +65,7 @@ class ProductDetailsActivity : AppCompatActivity() {
     private fun render(state: UiState<Equipment>) {
         binding.progress.isVisible = state is UiState.Loading
         binding.groupError.isVisible = state is UiState.Error
-        binding.scroll.isVisible = state is UiState.Success
+        binding.groupProduct.isVisible = state is UiState.Success
         when (state) {
             is UiState.Success -> showProduct(state.data)
             is UiState.Error -> binding.tvError.text = state.message ?: getString(R.string.player_product_not_found)
@@ -74,12 +77,13 @@ class ProductDetailsActivity : AppCompatActivity() {
         val inStock = equipment.availableQuantity > 0
         binding.toolbar.title = equipment.name
         binding.tvIcon.text = categoryIcon(equipment.categoryId)
+        Photos.show(equipment.imageUrl, binding.ivPhoto, binding.tvIcon)
         binding.tvName.text = equipment.name
         binding.tvPrice.text = getString(R.string.player_price_per_day, formatPrice(equipment.pricePerDay))
         binding.tvStock.text = if (inStock) getString(R.string.player_available, equipment.availableQuantity)
         else getString(R.string.player_out_of_stock)
-        binding.tvStock.setTextColor(
-            ContextCompat.getColor(this, if (inStock) R.color.primary else R.color.player_error)
+        binding.tvStock.backgroundTintList = ContextCompat.getColorStateList(
+            this, if (inStock) R.color.player_success else R.color.player_error
         )
         binding.tvBarcode.isVisible = equipment.barcode.isNotBlank()
         binding.tvBarcode.text = getString(R.string.player_barcode, equipment.barcode)
@@ -116,11 +120,14 @@ class ProductDetailsActivity : AppCompatActivity() {
         val quantity = viewModel.quantity.value ?: 1
         val error = viewModel.addToCart()
         if (error != null) {
-            Snackbar.make(binding.root, error.messageRes(), Snackbar.LENGTH_SHORT).show()
+            Snackbar.make(binding.root, error.messageRes(), Snackbar.LENGTH_SHORT)
+                .setAnchorView(binding.bottomBar)
+                .show()
             return
         }
         val message = resources.getQuantityString(R.plurals.player_added_quantity, quantity, quantity, name)
         Snackbar.make(binding.root, message, Snackbar.LENGTH_LONG)
+            .setAnchorView(binding.bottomBar)
             .setAction(R.string.player_view_cart) { startActivity(CartActivity.intent(this)) }
             .show()
     }

@@ -78,11 +78,12 @@
         <!-- Rental days and the total cost, always visible under the list. -->
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/summary"
-            style="?attr/materialCardViewElevatedStyle"
+            style="@style/Widget.Screens.Card"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:cardCornerRadius="0dp"
-            app:cardElevation="8dp">
+            app:cardElevation="8dp"
+            app:shapeAppearanceOverlay="@style/ShapeAppearance.Screens.BottomSheet"
+            app:strokeWidth="0dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -151,7 +152,8 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:text="@string/player_per_day_label"
-                        android:textAppearance="?attr/textAppearanceBodyLarge" />
+                        android:textAppearance="?attr/textAppearanceBodyLarge"
+                        android:textColor="?attr/colorOnSurfaceVariant" />
 
                     <TextView
                         android:id="@+id/tvDailyTotal"
@@ -172,7 +174,8 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:text="@string/player_days_label"
-                        android:textAppearance="?attr/textAppearanceBodyLarge" />
+                        android:textAppearance="?attr/textAppearanceBodyLarge"
+                        android:textColor="?attr/colorOnSurfaceVariant" />
 
                     <TextView
                         android:id="@+id/tvDaysCount"

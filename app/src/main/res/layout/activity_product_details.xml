@@ -27,155 +27,207 @@
         android:layout_height="match_parent"
         app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
-        <androidx.core.widget.NestedScrollView
-            android:id="@+id/scroll"
+        <LinearLayout
+            android:id="@+id/groupProduct"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:clipToPadding="false"
+            android:orientation="vertical"
             android:visibility="gone"
             tools:visibility="visible">
 
-            <LinearLayout
+            <androidx.core.widget.NestedScrollView
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center_horizontal"
-                android:orientation="vertical"
-                android:padding="24dp">
-
-                <TextView
-                    android:id="@+id/tvIcon"
-                    android:layout_width="140dp"
-                    android:layout_height="140dp"
-                    android:background="@drawable/bg_player_circle"
-                    android:gravity="center"
-                    android:textSize="72sp"
-                    tools:text="🎾" />
-
-                <TextView
-                    android:id="@+id/tvName"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="20dp"
-                    android:gravity="center"
-                    android:textAppearance="?attr/textAppearanceHeadlineSmall"
-                    tools:text="Control Racket" />
-
-                <TextView
-                    android:id="@+id/tvPrice"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:textAppearance="?attr/textAppearanceTitleLarge"
-                    android:textColor="@color/primary"
-                    android:textStyle="bold"
-                    tools:text="EGP 100.00 / day" />
-
-                <TextView
-                    android:id="@+id/tvStock"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:textAppearance="?attr/textAppearanceBodyLarge"
-                    tools:text="8 available" />
-
-                <TextView
-                    android:id="@+id/tvBarcode"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:textAppearance="?attr/textAppearanceBodySmall"
-                    tools:text="Barcode: 2000000000015" />
-
-                <com.google.android.material.divider.MaterialDivider
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginVertical="24dp" />
+                android:layout_height="0dp"
+                android:layout_weight="1">
 
                 <LinearLayout
-                    android:id="@+id/groupQuantity"
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
+                    android:orientation="vertical"
+                    android:padding="16dp">
+
+                    <com.google.android.material.card.MaterialCardView
+                        style="@style/Widget.Screens.Card"
+                        android:layout_width="match_parent"
+                        android:layout_height="260dp">
+
+                        <TextView
+                            android:id="@+id/tvIcon"
+                            android:layout_width="140dp"
+                            android:layout_height="140dp"
+                            android:layout_gravity="center"
+                            android:background="@drawable/bg_player_circle"
+                            android:gravity="center"
+                            android:importantForAccessibility="no"
+                            android:textSize="72sp"
+                            tools:text="🎾" />
+
+                        <ImageView
+                            android:id="@+id/ivPhoto"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:importantForAccessibility="no"
+                            android:scaleType="fitCenter"
+                            android:visibility="gone" />
+                    </com.google.android.material.card.MaterialCardView>
 
                     <TextView
+                        android:id="@+id/tvName"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="16dp"
+                        android:textAppearance="?attr/textAppearanceHeadlineSmall"
+                        android:textStyle="bold"
+                        tools:text="Control Racket" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/tvPrice"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:textAppearance="?attr/textAppearanceTitleLarge"
+                            tools:text="EGP 100.00 / day" />
+
+                        <TextView
+                            android:id="@+id/tvStock"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:background="@drawable/bg_player_chip"
+                            android:paddingHorizontal="10dp"
+                            android:paddingVertical="3dp"
+                            android:textAppearance="?attr/textAppearanceLabelMedium"
+                            android:textColor="@color/white"
+                            tools:text="8 available" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/tvBarcode"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginEnd="16dp"
-                        android:text="@string/player_quantity"
-                        android:textAppearance="?attr/textAppearanceTitleMedium" />
+                        android:layout_marginTop="4dp"
+                        android:textAppearance="?attr/textAppearanceBodySmall"
+                        android:textColor="?attr/colorOnSurfaceVariant"
+                        tools:text="Barcode: 2000000000015" />
 
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnMinus"
-                        style="@style/Widget.Material3.Button.OutlinedButton"
-                        android:layout_width="56dp"
-                        android:layout_height="56dp"
-                        android:contentDescription="@string/player_decrease"
-                        android:insetTop="0dp"
-                        android:insetBottom="0dp"
-                        android:padding="0dp"
-                        android:text="@string/player_minus"
-                        android:textSize="22sp" />
-
-                    <TextView
-                        android:id="@+id/tvQuantity"
-                        android:layout_width="56dp"
+                    <com.google.android.material.card.MaterialCardView
+                        style="@style/Widget.Screens.Card"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:gravity="center"
-                        android:textAppearance="?attr/textAppearanceHeadlineSmall"
-                        tools:text="1" />
+                        android:layout_marginTop="16dp">
 
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnPlus"
-                        style="@style/Widget.Material3.Button.OutlinedButton"
-                        android:layout_width="56dp"
-                        android:layout_height="56dp"
-                        android:contentDescription="@string/player_increase"
-                        android:insetTop="0dp"
-                        android:insetBottom="0dp"
-                        android:padding="0dp"
-                        android:text="@string/player_plus"
-                        android:textSize="22sp" />
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:padding="16dp">
+
+                            <LinearLayout
+                                android:id="@+id/groupQuantity"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal">
+
+                                <TextView
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_weight="1"
+                                    android:text="@string/player_quantity"
+                                    android:textAppearance="?attr/textAppearanceTitleMedium" />
+
+                                <com.google.android.material.button.MaterialButton
+                                    android:id="@+id/btnMinus"
+                                    style="@style/Widget.Material3.Button.OutlinedButton"
+                                    android:layout_width="48dp"
+                                    android:layout_height="48dp"
+                                    android:contentDescription="@string/player_decrease"
+                                    android:insetTop="0dp"
+                                    android:insetBottom="0dp"
+                                    android:padding="0dp"
+                                    android:text="@string/player_minus"
+                                    android:textSize="20sp" />
+
+                                <TextView
+                                    android:id="@+id/tvQuantity"
+                                    android:layout_width="56dp"
+                                    android:layout_height="wrap_content"
+                                    android:gravity="center"
+                                    android:textAppearance="?attr/textAppearanceTitleLarge"
+                                    tools:text="1" />
+
+                                <com.google.android.material.button.MaterialButton
+                                    android:id="@+id/btnPlus"
+                                    style="@style/Widget.Material3.Button.OutlinedButton"
+                                    android:layout_width="48dp"
+                                    android:layout_height="48dp"
+                                    android:contentDescription="@string/player_increase"
+                                    android:insetTop="0dp"
+                                    android:insetBottom="0dp"
+                                    android:padding="0dp"
+                                    android:text="@string/player_plus"
+                                    android:textSize="20sp" />
+                            </LinearLayout>
+
+                            <TextView
+                                android:id="@+id/tvUnavailable"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:textAppearance="?attr/textAppearanceBodyLarge"
+                                android:textColor="@color/player_error"
+                                android:visibility="gone"
+                                tools:text="All available units are already in your cart" />
+
+                            <TextView
+                                android:id="@+id/tvInCart"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="4dp"
+                                android:textAppearance="?attr/textAppearanceLabelLarge"
+                                android:textColor="@color/player_accent"
+                                android:visibility="gone"
+                                tools:text="2 in cart"
+                                tools:visibility="visible" />
+                        </LinearLayout>
+                    </com.google.android.material.card.MaterialCardView>
                 </LinearLayout>
+            </androidx.core.widget.NestedScrollView>
+
+            <!-- Cost of the picked quantity and "Add to cart", always visible. -->
+            <LinearLayout
+                android:id="@+id/bottomBar"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@color/white"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="16dp"
+                android:paddingVertical="8dp">
 
                 <TextView
                     android:id="@+id/tvLineTotal"
-                    android:layout_width="wrap_content"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
+                    android:layout_marginEnd="12dp"
+                    android:layout_weight="1"
                     android:textAppearance="?attr/textAppearanceTitleMedium"
+                    android:textStyle="bold"
                     tools:text="EGP 100.00 per day" />
-
-                <TextView
-                    android:id="@+id/tvInCart"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:textAppearance="?attr/textAppearanceLabelLarge"
-                    android:textColor="@color/player_accent"
-                    android:visibility="gone"
-                    tools:text="2 in cart"
-                    tools:visibility="visible" />
-
-                <TextView
-                    android:id="@+id/tvUnavailable"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:gravity="center"
-                    android:textAppearance="?attr/textAppearanceBodyLarge"
-                    android:textColor="@color/player_error"
-                    android:visibility="gone"
-                    tools:text="All available units are already in your cart" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnAddToCart"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="24dp"
-                    android:paddingVertical="14dp"
-                    android:text="@string/player_add_to_cart" />
+                    android:layout_width="wrap_content"
+                    android:layout_height="56dp"
+                    android:text="@string/player_add_to_cart"
+                    app:icon="@drawable/ic_player_cart" />
             </LinearLayout>
-        </androidx.core.widget.NestedScrollView>
+        </LinearLayout>
 
         <ProgressBar
             android:id="@+id/progress"

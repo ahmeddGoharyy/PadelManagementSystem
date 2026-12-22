@@ -10,6 +10,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.padel.management.R
 import com.padel.management.data.model.Equipment
 import com.padel.management.databinding.ItemOwnerEquipmentBinding
+import com.padel.management.ui.Photos
 import com.padel.management.ui.player.categoryIcon
 import com.padel.management.ui.player.formatPrice
 
@@ -47,22 +48,25 @@ class OwnerEquipmentAdapter(
             val categoryName = categoryNames[item.categoryId] ?: item.categoryId
 
             binding.tvIcon.text = categoryIcon(categoryName.ifBlank { item.name })
+            Photos.show(item.imageUrl, binding.ivPhoto, binding.tvIcon)
             binding.tvName.text = item.name
             binding.tvCategory.text = categoryName
             binding.tvPrice.text = context.getString(
                 R.string.owner_equipment_price_per_day,
                 formatPrice(item.pricePerDay)
             )
-            binding.tvStock.text = context.getString(
-                R.string.owner_equipment_stock,
-                item.availableQuantity
-            )
-            val stockColor = if (item.availableQuantity > 0) {
+            val inStock = item.availableQuantity > 0
+            binding.tvStock.text = if (inStock) {
+                context.getString(R.string.owner_equipment_stock, item.availableQuantity)
+            } else {
+                context.getString(R.string.owner_equipment_out_of_stock)
+            }
+            val stockColor = if (inStock) {
                 R.color.owner_status_returned
             } else {
                 R.color.owner_error
             }
-            binding.tvStock.setTextColor(ContextCompat.getColor(context, stockColor))
+            binding.tvStock.backgroundTintList = ContextCompat.getColorStateList(context, stockColor)
 
             binding.tvBarcode.isVisible = item.barcode.isNotBlank()
             binding.tvBarcode.text = context.getString(
@@ -70,6 +74,9 @@ class OwnerEquipmentAdapter(
                 item.barcode
             )
 
+            binding.btnEdit.contentDescription = context.getString(R.string.owner_edit_named, item.name)
+            binding.btnDelete.contentDescription = context.getString(R.string.owner_delete_named, item.name)
+            binding.root.setOnClickListener { onEdit(item) }
             binding.btnEdit.setOnClickListener { onEdit(item) }
             binding.btnDelete.setOnClickListener { onDelete(item) }
         }

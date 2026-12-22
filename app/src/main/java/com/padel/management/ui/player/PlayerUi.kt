@@ -49,8 +49,8 @@ fun CartError.messageRes(): Int = when (this) {
 }
 
 /**
- * Categories and equipment have no uploaded images (Storage needs a paid plan),
- * so each one gets an emoji from its category id or name.
+ * Shown when a category or product has no photo: an emoji picked from its
+ * category id or name.
  */
 fun categoryIcon(categoryIdOrName: String): String {
     val key = categoryIdOrName.lowercase()

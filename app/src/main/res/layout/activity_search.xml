@@ -103,9 +103,15 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center"
+                android:drawablePadding="12dp"
+                android:gravity="center"
+                android:padding="24dp"
                 android:text="@string/search_no_results"
                 android:textAppearance="?attr/textAppearanceBodyLarge"
-                android:visibility="gone" />
+                android:textColor="?attr/colorOnSurfaceVariant"
+                android:visibility="gone"
+                app:drawableTint="?attr/colorOnSurfaceVariant"
+                app:drawableTopCompat="@drawable/ic_player_search" />
 
             <LinearLayout
                 android:id="@+id/groupError"

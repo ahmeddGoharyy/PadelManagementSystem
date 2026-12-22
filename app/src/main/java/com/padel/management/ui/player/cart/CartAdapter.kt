@@ -8,6 +8,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.padel.management.R
 import com.padel.management.data.model.CartItem
 import com.padel.management.databinding.ItemCartBinding
+import com.padel.management.ui.Photos
 import com.padel.management.ui.player.categoryIcon
 import com.padel.management.ui.player.formatPrice
 import java.text.NumberFormat
@@ -29,6 +30,7 @@ class CartAdapter(
             val equipment = item.equipment
 
             binding.tvIcon.text = categoryIcon(equipment.categoryId)
+            Photos.show(equipment.imageUrl, binding.ivPhoto, binding.tvIcon)
             binding.tvName.text = equipment.name
             binding.tvUnitPrice.text = context.getString(R.string.player_price_per_day, formatPrice(equipment.pricePerDay))
             binding.tvLineTotal.text = context.getString(R.string.player_cost_per_day, formatPrice(item.dailyCost))
