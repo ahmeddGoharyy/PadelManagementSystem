@@ -3,6 +3,10 @@ package com.padel.management.data.local
 import android.content.Context
 import androidx.core.content.edit
 
+private const val FILE = "auth_session"
+private const val KEY_REMEMBER_ME = "remember_me"
+private const val KEY_EMAIL = "email"
+
 /**
  * "Remember me": Firebase keeps the user signed in across restarts, so the
  * splash screen uses this flag to decide whether to keep or end that session.
@@ -22,10 +26,4 @@ class SessionPrefs(context: Context) {
 
     /** On logout: forget the session but keep the email for convenience. */
     fun clearSession() = prefs.edit { putBoolean(KEY_REMEMBER_ME, false) }
-
-    private companion object {
-        const val FILE = "auth_session"
-        const val KEY_REMEMBER_ME = "remember_me"
-        const val KEY_EMAIL = "email"
-    }
 }

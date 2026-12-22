@@ -1,5 +1,5 @@
 # Padel Equipment Rental & Management System
-**Platform:** Android (Kotlin + XML) · **DB:** Firebase (Auth, Firestore, Storage) · **Arch:** MVVM
+**Platform:** Android (Kotlin + XML) · **DB:** Firebase (Auth, Firestore, Storage)
 
 ## Requirements
 **Player:** Sign-up & Login · Birthdate via calendar · Remember me & forget password · Navigate categories/products (Rackets, Balls, Shoes, Bags, Accessories) · Search by text, voice, barcode (camera) · Add multiple items to rental cart · Edit cart quantity · Calculate total cost before submission

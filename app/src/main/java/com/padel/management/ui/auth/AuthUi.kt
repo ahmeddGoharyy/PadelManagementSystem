@@ -23,13 +23,6 @@ import com.padel.management.ui.auth.login.LoginActivity
 import com.padel.management.ui.owner.dashboard.OwnerDashboardActivity
 import com.padel.management.ui.player.home.HomeActivity
 
-/** State of an auth action (login, sign up, reset email). */
-sealed class AuthState<out T> {
-    data object Loading : AuthState<Nothing>()
-    data class Success<T>(val data: T) : AuthState<T>()
-    data class Error(@StringRes val messageRes: Int) : AuthState<Nothing>()
-}
-
 /** Owners go to the dashboard, everyone else to the player home. Clears the back stack. */
 fun homeIntentFor(context: Context, user: User): Intent {
     val intent = if (user.role == UserRole.OWNER) {
@@ -42,7 +35,7 @@ fun homeIntentFor(context: Context, user: User): Intent {
 
 /** A readable message for a Firebase Auth/Firestore failure. */
 @StringRes
-fun Exception?.authMessageRes(): Int = when (this) {
+fun getErrorMessage(error: Exception): Int = when (error) {
     is FirebaseAuthWeakPasswordException -> R.string.auth_error_weak_password
     is FirebaseAuthUserCollisionException -> R.string.auth_error_email_in_use
     is FirebaseAuthInvalidCredentialsException,
@@ -66,7 +59,7 @@ fun Activity.confirmLogout() {
             SessionPrefs(this).clearSession()
             CartRepository.clear()
             startActivity(
-                LoginActivity.intent(this)
+                Intent(this, LoginActivity::class.java)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
             )
             finish()

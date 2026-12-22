@@ -1,10 +1,7 @@
 package com.padel.management.ui.auth.signup
 
-import android.content.Context
-import android.content.Intent
 import android.os.Bundle
 import androidx.activity.enableEdgeToEdge
-import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.isVisible
 import com.google.android.material.datepicker.CalendarConstraints
@@ -14,30 +11,27 @@ import com.google.android.material.snackbar.Snackbar
 import com.padel.management.R
 import com.padel.management.data.local.SessionPrefs
 import com.padel.management.data.model.User
+import com.padel.management.data.repository.AuthRepository
 import com.padel.management.databinding.ActivitySignUpBinding
-import com.padel.management.ui.auth.AuthState
 import com.padel.management.ui.auth.AuthValidator
+import com.padel.management.ui.auth.getErrorMessage
 import com.padel.management.ui.auth.homeIntentFor
 import com.padel.management.ui.player.applySystemBarInsets
 import java.text.SimpleDateFormat
 import java.util.Locale
 import java.util.TimeZone
 
+private const val TAG_DATE_PICKER = "birthdate_picker"
+
 class SignUpActivity : AppCompatActivity() {
 
-    companion object {
-        private const val TAG_DATE_PICKER = "birthdate_picker"
-
-        fun intent(context: Context): Intent = Intent(context, SignUpActivity::class.java)
-    }
-
     private lateinit var binding: ActivitySignUpBinding
-    private val viewModel: SignUpViewModel by viewModels()
+    private val authRepository = AuthRepository()
 
-    /** MaterialDatePicker returns UTC midnight, so format in UTC too. */
-    private val dateFormat = SimpleDateFormat("dd MMM yyyy", Locale.getDefault()).apply {
-        timeZone = TimeZone.getTimeZone("UTC")
-    }
+    /** The chosen birthdate, or null if nothing is chosen yet. */
+    private var birthdate: Long? = null
+
+    private val dateFormat = SimpleDateFormat("dd MMM yyyy", Locale.getDefault())
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -46,20 +40,39 @@ class SignUpActivity : AppCompatActivity() {
         setContentView(binding.root)
         applySystemBarInsets(binding.root, top = binding.content, bottom = binding.content)
 
+        // The calendar returns UTC dates, so show them in UTC too.
+        dateFormat.timeZone = TimeZone.getTimeZone("UTC")
+
         binding.etBirthdate.setOnClickListener { showDatePicker() }
         binding.tilBirthdate.setEndIconOnClickListener { showDatePicker() }
         binding.btnSignUp.setOnClickListener { attemptSignUp() }
         binding.btnGoToLogin.setOnClickListener { finish() }
 
         // Re-attach the listener if the picker survived a rotation.
-        (supportFragmentManager.findFragmentByTag(TAG_DATE_PICKER) as? MaterialDatePicker<*>)
-            ?.let(::listenToPicker)
-
-        viewModel.birthdate.observe(this) { millis ->
-            binding.etBirthdate.setText(millis?.let(dateFormat::format).orEmpty())
-            if (millis != null) binding.tilBirthdate.error = null
+        val openPicker = supportFragmentManager.findFragmentByTag(TAG_DATE_PICKER)
+        if (openPicker is MaterialDatePicker<*>) {
+            listenToPicker(openPicker)
         }
-        viewModel.signUpState.observe(this, ::render)
+
+        // After a rotation, bring back the chosen date.
+        if (savedInstanceState != null && savedInstanceState.containsKey("birthdate")) {
+            setBirthdate(savedInstanceState.getLong("birthdate"))
+        }
+    }
+
+    /** Android calls this before a rotation, so the chosen date is not lost. */
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        val date = birthdate
+        if (date != null) {
+            outState.putLong("birthdate", date)
+        }
+    }
+
+    private fun setBirthdate(date: Long) {
+        birthdate = date
+        binding.etBirthdate.setText(dateFormat.format(date))
+        binding.tilBirthdate.error = null
     }
 
     private fun showDatePicker() {
@@ -69,19 +82,27 @@ class SignUpActivity : AppCompatActivity() {
             .setEnd(MaterialDatePicker.todayInUtcMilliseconds())
             .setValidator(DateValidatorPointBackward.now())
             .build()
-        val picker = MaterialDatePicker.Builder.datePicker()
+        val builder = MaterialDatePicker.Builder.datePicker()
             .setTitleText(R.string.auth_birthdate_picker_title)
             .setInputMode(MaterialDatePicker.INPUT_MODE_CALENDAR)
             .setCalendarConstraints(constraints)
-            .apply { viewModel.birthdate.value?.let(::setSelection) }
-            .build()
+
+        // If a date was chosen before, show it again.
+        val oldDate = birthdate
+        if (oldDate != null) {
+            builder.setSelection(oldDate)
+        }
+
+        val picker = builder.build()
         listenToPicker(picker)
         picker.show(supportFragmentManager, TAG_DATE_PICKER)
     }
 
     private fun listenToPicker(picker: MaterialDatePicker<*>) {
         picker.addOnPositiveButtonClickListener { selection ->
-            (selection as? Long)?.let(viewModel::setBirthdate)
+            if (selection is Long) {
+                setBirthdate(selection)
+            }
         }
     }
 
@@ -89,13 +110,14 @@ class SignUpActivity : AppCompatActivity() {
         val name = binding.etName.text.toString().trim()
         val email = binding.etEmail.text.toString().trim()
         val phone = binding.etPhone.text.toString().trim()
+        val date = birthdate
         val password = binding.etPassword.text.toString()
         val confirm = binding.etConfirmPassword.text.toString()
 
         binding.tilName.error = if (AuthValidator.isValidName(name)) null else getString(R.string.auth_error_name)
         binding.tilEmail.error = if (AuthValidator.isValidEmail(email)) null else getString(R.string.auth_error_email)
         binding.tilPhone.error = if (AuthValidator.isValidPhone(phone)) null else getString(R.string.auth_error_phone)
-        binding.tilBirthdate.error = if (AuthValidator.isValidBirthdate(viewModel.birthdate.value)) null
+        binding.tilBirthdate.error = if (AuthValidator.isValidBirthdate(date)) null
             else getString(R.string.auth_error_birthdate)
         binding.tilPassword.error = if (AuthValidator.isValidPassword(password)) null
             else getString(R.string.auth_error_password, AuthValidator.MIN_PASSWORD_LENGTH)
@@ -103,27 +125,30 @@ class SignUpActivity : AppCompatActivity() {
 
         val fields = listOf(binding.tilName, binding.tilEmail, binding.tilPhone,
             binding.tilBirthdate, binding.tilPassword, binding.tilConfirmPassword)
-        if (fields.any { it.error != null }) return
+        if (date == null || fields.any { it.error != null }) return
 
-        viewModel.signUp(name, email, phone, password)
+        showLoading(true)
+        authRepository.signUp(name, email, phone, date, password)
+            .addOnSuccessListener { user -> openHome(user) }
+            .addOnFailureListener { error -> showError(error) }
     }
 
-    private fun render(state: AuthState<User>) {
-        val loading = state is AuthState.Loading
+    private fun showLoading(loading: Boolean) {
         binding.progress.isVisible = loading
         binding.btnSignUp.isEnabled = !loading
-        when (state) {
-            is AuthState.Success -> {
-                // New users stay signed in, as if they had ticked "remember me" on login.
-                SessionPrefs(this).apply {
-                    rememberMe = true
-                    savedEmail = state.data.email
-                }
-                startActivity(homeIntentFor(this, state.data))
-                finish()
-            }
-            is AuthState.Error -> Snackbar.make(binding.root, state.messageRes, Snackbar.LENGTH_LONG).show()
-            AuthState.Loading -> Unit
-        }
+    }
+
+    private fun showError(error: Exception) {
+        showLoading(false)
+        Snackbar.make(binding.root, getErrorMessage(error), Snackbar.LENGTH_LONG).show()
+    }
+
+    /** New users stay signed in, as if they had ticked "remember me" on login. */
+    private fun openHome(user: User) {
+        val session = SessionPrefs(this)
+        session.rememberMe = true
+        session.savedEmail = user.email
+        startActivity(homeIntentFor(this, user))
+        finish()
     }
 }

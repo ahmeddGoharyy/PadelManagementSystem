@@ -1,34 +1,29 @@
 package com.padel.management.ui.auth.login
 
-import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.view.inputmethod.EditorInfo
 import androidx.activity.enableEdgeToEdge
-import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.isVisible
 import com.google.android.material.snackbar.Snackbar
 import com.padel.management.R
 import com.padel.management.data.local.SessionPrefs
 import com.padel.management.data.model.User
+import com.padel.management.data.repository.AuthRepository
 import com.padel.management.databinding.ActivityLoginBinding
-import com.padel.management.ui.auth.AuthState
 import com.padel.management.ui.auth.AuthValidator
 import com.padel.management.ui.auth.forgotpassword.ForgotPasswordActivity
+import com.padel.management.ui.auth.getErrorMessage
 import com.padel.management.ui.auth.homeIntentFor
 import com.padel.management.ui.auth.signup.SignUpActivity
 import com.padel.management.ui.player.applySystemBarInsets
 
 class LoginActivity : AppCompatActivity() {
 
-    companion object {
-        fun intent(context: Context): Intent = Intent(context, LoginActivity::class.java)
-    }
-
     private lateinit var binding: ActivityLoginBinding
     private lateinit var session: SessionPrefs
-    private val viewModel: LoginViewModel by viewModels()
+    private val authRepository = AuthRepository()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -44,19 +39,29 @@ class LoginActivity : AppCompatActivity() {
         }
 
         binding.btnLogin.setOnClickListener { attemptLogin() }
-        binding.btnGoToSignUp.setOnClickListener { startActivity(SignUpActivity.intent(this)) }
-        binding.btnForgotPassword.setOnClickListener {
-            startActivity(ForgotPasswordActivity.intent(this, binding.etEmail.text.toString().trim()))
-        }
+        binding.btnGoToSignUp.setOnClickListener { openSignUp() }
+        binding.btnForgotPassword.setOnClickListener { openForgotPassword() }
         binding.etPassword.setOnEditorActionListener { _, actionId, _ ->
             if (actionId == EditorInfo.IME_ACTION_DONE) attemptLogin()
             false
         }
+    }
 
-        viewModel.loginState.observe(this, ::render)
+    private fun openSignUp() {
+        val intent = Intent(this, SignUpActivity::class.java)
+        startActivity(intent)
+    }
+
+    /** Sends the typed email along, so the user does not type it again. */
+    private fun openForgotPassword() {
+        val intent = Intent(this, ForgotPasswordActivity::class.java)
+        intent.putExtra("email", binding.etEmail.text.toString().trim())
+        startActivity(intent)
     }
 
     private fun attemptLogin() {
+        if (binding.progress.isVisible) return // already logging in
+
         val email = binding.etEmail.text.toString().trim()
         val password = binding.etPassword.text.toString()
 
@@ -65,21 +70,23 @@ class LoginActivity : AppCompatActivity() {
             else getString(R.string.auth_error_password, AuthValidator.MIN_PASSWORD_LENGTH)
         if (binding.tilEmail.error != null || binding.tilPassword.error != null) return
 
-        viewModel.login(email, password)
+        showLoading(true)
+        authRepository.login(email, password)
+            .addOnSuccessListener { user -> openHome(user) }
+            .addOnFailureListener { error -> showError(error) }
     }
 
-    private fun render(state: AuthState<User>) {
-        val loading = state is AuthState.Loading
+    private fun showLoading(loading: Boolean) {
         binding.progress.isVisible = loading
         binding.btnLogin.isEnabled = !loading
-        when (state) {
-            is AuthState.Success -> onLoggedIn(state.data)
-            is AuthState.Error -> Snackbar.make(binding.root, state.messageRes, Snackbar.LENGTH_LONG).show()
-            AuthState.Loading -> Unit
-        }
     }
 
-    private fun onLoggedIn(user: User) {
+    private fun showError(error: Exception) {
+        showLoading(false)
+        Snackbar.make(binding.root, getErrorMessage(error), Snackbar.LENGTH_LONG).show()
+    }
+
+    private fun openHome(user: User) {
         val remember = binding.cbRememberMe.isChecked
         session.rememberMe = remember
         session.savedEmail = if (remember) user.email else ""
