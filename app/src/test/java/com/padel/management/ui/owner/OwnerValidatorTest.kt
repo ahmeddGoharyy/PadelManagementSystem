@@ -45,4 +45,11 @@ class OwnerValidatorTest {
         assertEquals(1_778_457_600_000L, end)
         assertEquals(24 * 60 * 60 * 1000L, end - start)
     }
+
+    @Test
+    fun quantityToSave_keepsRentalsMadeWhileEditing() {
+        assertEquals(3, OwnerValidator.quantityToSave(loaded = 5, entered = 5, current = 3))
+        assertEquals(8, OwnerValidator.quantityToSave(loaded = 5, entered = 8, current = 5))
+        assertNull(OwnerValidator.quantityToSave(loaded = 5, entered = 8, current = 3))
+    }
 }

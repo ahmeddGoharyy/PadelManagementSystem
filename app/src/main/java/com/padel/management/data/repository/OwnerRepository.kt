@@ -11,6 +11,7 @@ import com.padel.management.data.model.Rental
 import com.padel.management.data.model.RentalStatus
 import com.padel.management.data.remote.FirebaseProvider
 import com.padel.management.data.remote.RentalTransactions
+import com.padel.management.ui.owner.OwnerValidator
 import com.padel.management.utils.Constants
 
 /** Data access for owner category/equipment management, returns, and date reports. */
@@ -145,6 +146,7 @@ class OwnerRepository(
         categoryId: String,
         pricePerDay: Double,
         availableQuantity: Int,
+        loadedQuantity: Int,
         barcode: String = "",
         imageUrl: String = ""
     ): Task<Void> {
@@ -163,9 +165,18 @@ class OwnerRepository(
             "barcode" to barcode.trim(),
             "imageUrl" to imageUrl.trim()
         )
-        return db.collection(Constants.EQUIPMENT)
-            .document(equipmentId)
-            .update(updates)
+        val ref = db.collection(Constants.EQUIPMENT).document(equipmentId)
+        // A player may rent this item while the edit screen is open, so read the live stock first.
+        return db.runTransaction<Void> { transaction ->
+            val current = requireNotNull(transaction.get(ref).getLong("availableQuantity")) {
+                "Equipment not found"
+            }.toInt()
+            val quantity = checkNotNull(
+                OwnerValidator.quantityToSave(loadedQuantity, availableQuantity, current)
+            ) { "Stock changed to $current while you were editing. Reopen this item and try again." }
+            transaction.update(ref, updates + ("availableQuantity" to quantity))
+            null
+        }
     }
 
     fun deleteEquipment(equipmentId: String): Task<Void> {

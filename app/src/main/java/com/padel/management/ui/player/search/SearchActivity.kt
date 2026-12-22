@@ -1,5 +1,6 @@
 package com.padel.management.ui.player.search
 
+import com.padel.management.data.repository.SearchRepository
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
@@ -9,7 +10,6 @@ import android.speech.RecognizerIntent
 import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
@@ -38,8 +38,12 @@ class SearchActivity : AppCompatActivity() {
         fun intent(context: Context): Intent = Intent(context, SearchActivity::class.java)
     }
 
+    // Gives access to the views in the XML layout.
     private lateinit var binding: ActivitySearchBinding
-    private val viewModel: SearchViewModel by viewModels()
+    // The helper class that reads products from Firebase.
+    private val repository = SearchRepository()
+    // Every product from Firebase; null until they finish loading.
+    private var allProducts: List<Equipment>? = null
     private val adapter = EquipmentAdapter(onClick = ::openProduct, onAdd = ::addToCart)
 
     // Opens the phone's speech screen and gets back what the user said.
@@ -58,29 +62,31 @@ class SearchActivity : AppCompatActivity() {
     // contents is null when the user goes back without scanning.
     private val scanLauncher = registerForActivityResult(ScanContract()) { result ->
         val barcode = result.contents
-        if (barcode != null) viewModel.findByBarcode(barcode)
+        if (barcode != null) findByBarcode(barcode)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge(statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT))
+        // Connect this file to its XML layout and show it.
         binding = ActivitySearchBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        // Keep the content away from the status bar and navigation bar.
         applySystemBarInsets(binding.root, top = binding.appBar, bottom = binding.rvResults)
 
+        // The back arrow closes this screen.
         binding.toolbar.setNavigationOnClickListener { finish() }
         binding.rvResults.layoutManager = LinearLayoutManager(this)
         binding.rvResults.adapter = adapter
-        binding.btnRetry.setOnClickListener { viewModel.loadProducts() }
+        binding.btnRetry.setOnClickListener { loadProducts() }
 
         // Every time the text changes, filter the list again.
-        binding.etSearch.doAfterTextChanged { text -> viewModel.search(text.toString()) }
+        binding.etSearch.doAfterTextChanged { showResults() }
         binding.btnVoice.setOnClickListener { startVoiceSearch() }
         binding.btnScan.setOnClickListener { startBarcodeScan() }
 
-        viewModel.results.observe(this, ::render)
-        viewModel.scanResult.observe(this, ::handleScanResult)
         CartRepository.cart.observe(this) { adapter.setCartQuantities(it.toQuantities()) }
+        loadProducts()
     }
 
     /**
@@ -90,7 +96,33 @@ class SearchActivity : AppCompatActivity() {
      */
     override fun onRestart() {
         super.onRestart()
-        viewModel.refresh()
+        refreshProducts()
+    }
+
+    // Shows the spinner, then downloads all products.
+    private fun loadProducts() {
+        render(UiState.Loading)
+        repository.getAllEquipment()
+            .addOnSuccessListener {
+                allProducts = it
+                showResults()
+            }
+            .addOnFailureListener { render(UiState.Error(it.localizedMessage)) }
+    }
+
+    // Updates the stock numbers without a spinner. If it fails, the old list stays.
+    private fun refreshProducts() {
+        repository.getAllEquipment()
+            .addOnSuccessListener {
+                allProducts = it
+                showResults()
+            }
+    }
+
+    // Filters the products by the text in the search box.
+    private fun showResults() {
+        val products = allProducts ?: return // not loaded yet: wait
+        render(UiState.Success(filterEquipment(products, binding.etSearch.text.toString())))
     }
 
     /** Shows the loading spinner, the error, the "no results" text, or the list. */
@@ -129,19 +161,19 @@ class SearchActivity : AppCompatActivity() {
         scanLauncher.launch(options)
     }
 
-    /** Found: open the product. Not found or error: show a message. */
-    private fun handleScanResult(result: ScanResult?) {
-        when (result) {
-            null -> return
-            is ScanResult.Found -> openProduct(result.equipment)
-            is ScanResult.NotFound -> Snackbar.make(
-                binding.root, getString(R.string.search_scan_not_found, result.barcode), Snackbar.LENGTH_LONG
-            ).show()
-            is ScanResult.Failed -> Snackbar.make(
-                binding.root, result.message ?: getString(R.string.search_error), Snackbar.LENGTH_LONG
-            ).show()
-        }
-        viewModel.clearScanResult()   // so it doesn't run again after rotating
+    /** Looks up the scanned barcode. Found: open the product. Otherwise show a message. */
+    private fun findByBarcode(barcode: String) {
+        repository.findByBarcode(barcode)
+            .addOnSuccessListener { equipment ->
+                if (isDestroyed) return@addOnSuccessListener
+                if (equipment != null) openProduct(equipment)
+                else showMessage(getString(R.string.search_scan_not_found, barcode))
+            }
+            .addOnFailureListener { showMessage(it.localizedMessage ?: getString(R.string.search_error)) }
+    }
+
+    private fun showMessage(message: String) {
+        Snackbar.make(binding.root, message, Snackbar.LENGTH_LONG).show()
     }
 
     private fun addToCart(equipment: Equipment) {

@@ -1,12 +1,12 @@
 package com.padel.management.ui.player.home
 
+import com.padel.management.data.repository.CatalogRepository
 import android.graphics.Color
 import android.os.Bundle
 import android.view.Menu
 import android.view.MenuItem
 import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
-import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.GridLayoutManager
@@ -23,27 +23,40 @@ import com.padel.management.ui.player.rentals.MyRentalsActivity
 import com.padel.management.ui.player.search.SearchActivity
 
 /** Player home: the equipment categories (Rackets, Balls, Shoes, ...). */
+// It reads the categories from Firebase and shows them in a grid.
 class HomeActivity : AppCompatActivity() {
 
+    // Gives access to the views in the XML layout.
     private lateinit var binding: ActivityHomeBinding
-    private val viewModel: HomeViewModel by viewModels()
+    // The helper class that reads categories and products from Firebase.
+    private val catalog = CatalogRepository()
     private val adapter = CategoryAdapter(::openCategory)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge(statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT))
+        // Connect this file to its XML layout and show it.
         binding = ActivityHomeBinding.inflate(layoutInflater)
         setContentView(binding.root)
         setSupportActionBar(binding.toolbar)
+        // Keep the content away from the status bar and navigation bar.
         applySystemBarInsets(binding.root, top = binding.appBar, bottom = binding.rvCategories, floating = binding.fabCart)
 
         binding.rvCategories.layoutManager = GridLayoutManager(this, 2)
         binding.rvCategories.adapter = adapter
         binding.cardSearch.setOnClickListener { startActivity(SearchActivity.intent(this)) }
-        binding.btnRetry.setOnClickListener { viewModel.loadCategories() }
+        binding.btnRetry.setOnClickListener { loadCategories() }
 
-        viewModel.categories.observe(this, ::render)
         bindCartButton()
+        loadCategories()
+    }
+
+    // Shows the spinner, asks Firebase for the categories, then shows the result.
+    private fun loadCategories() {
+        render(UiState.Loading)
+        catalog.getCategories()
+            .addOnSuccessListener { render(UiState.Success(it)) }
+            .addOnFailureListener { render(UiState.Error(it.localizedMessage)) }
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {

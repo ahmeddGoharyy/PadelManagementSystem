@@ -1,12 +1,13 @@
 package com.padel.management.ui.owner.report
 
+import com.padel.management.ui.owner.OwnerValidator
+import com.padel.management.data.repository.OwnerRepository
 import android.content.Context
 import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
-import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -16,7 +17,6 @@ import com.google.android.material.snackbar.Snackbar
 import com.padel.management.R
 import com.padel.management.data.model.Rental
 import com.padel.management.databinding.ActivityOwnerReportBinding
-import com.padel.management.ui.player.UiState
 import com.padel.management.ui.player.applySystemBarInsets
 import com.padel.management.ui.player.formatPrice
 import java.text.SimpleDateFormat
@@ -25,37 +25,43 @@ import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
 
+// Shows the rentals and returns of one day.
 class OwnerReportActivity : AppCompatActivity() {
 
     companion object {
         fun intent(context: Context): Intent = Intent(context, OwnerReportActivity::class.java)
     }
 
+    // Gives access to the views in the XML layout.
     private lateinit var binding: ActivityOwnerReportBinding
-    private val viewModel: OwnerReportViewModel by viewModels()
+    // The helper class that reads and writes the owner's data in Firebase.
+    private val repository = OwnerRepository()
+    private var selectedDateMillis = System.currentTimeMillis()
     private val adapter = OwnerReportAdapter(::confirmMarkReturned)
     private val headerDateFormat = SimpleDateFormat("MMM d, yyyy", Locale.US)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge(statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT))
+        // Connect this file to its XML layout and show it.
         binding = ActivityOwnerReportBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        // Keep the content away from the status bar and navigation bar.
         applySystemBarInsets(binding.root, top = binding.appBar, bottom = binding.rvRentals)
 
+        // The back arrow closes this screen.
         binding.toolbar.setNavigationOnClickListener { finish() }
         binding.rvRentals.layoutManager = LinearLayoutManager(this)
         binding.rvRentals.adapter = adapter
         binding.btnPickDate.setOnClickListener { openDatePicker() }
-        binding.btnRetry.setOnClickListener { viewModel.loadReport() }
+        binding.btnRetry.setOnClickListener { loadReport() }
 
-        updateSelectedDateLabel(viewModel.selectedDateMillis)
-        viewModel.report.observe(this, ::renderReport)
-        viewModel.returnEvent.observe(this, ::handleReturnEvent)
+        updateSelectedDateLabel(selectedDateMillis)
+        loadReport()
     }
 
     private fun openDatePicker() {
-        val localCal = Calendar.getInstance().apply { timeInMillis = viewModel.selectedDateMillis }
+        val localCal = Calendar.getInstance().apply { timeInMillis = selectedDateMillis }
         val utcSelection = Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply {
             clear()
             set(
@@ -84,7 +90,8 @@ class OwnerReportActivity : AppCompatActivity() {
             }.timeInMillis
 
             updateSelectedDateLabel(localPicked)
-            viewModel.selectDate(localPicked)
+            selectedDateMillis = localPicked
+            loadReport()
         }
         picker.show(supportFragmentManager, "owner_report_date_picker")
     }
@@ -93,32 +100,43 @@ class OwnerReportActivity : AppCompatActivity() {
         binding.tvSelectedDate.text = headerDateFormat.format(Date(millis))
     }
 
-    private fun renderReport(state: UiState<DateReportData>) {
-        binding.progress.isVisible = state is UiState.Loading
-        binding.groupError.isVisible = state is UiState.Error
-        when (state) {
-            is UiState.Success -> {
-                val data = state.data
-                updateSelectedDateLabel(data.selectedDateMillis)
-                binding.cardSummary.isVisible = true
-                binding.tvRentedCount.text = data.rentedOnDateCount.toString()
-                binding.tvReturnedCount.text = data.returnedOnDateCount.toString()
-                binding.tvRevenue.text = formatPrice(data.revenueOnDate)
-                binding.tvEmpty.isVisible = data.rentals.isEmpty()
-                binding.rvRentals.isVisible = data.rentals.isNotEmpty()
-                adapter.submitList(data.rentals)
-            }
-            is UiState.Error -> {
-                binding.cardSummary.isVisible = false
-                binding.tvEmpty.isVisible = false
-                binding.rvRentals.isVisible = false
-                binding.tvError.text = state.message ?: getString(R.string.owner_error_report)
-            }
-            UiState.Loading -> {
-                binding.tvEmpty.isVisible = false
-                binding.rvRentals.isVisible = false
-            }
+    // Reads the rentals of the chosen day and counts them.
+    private fun loadReport() {
+        showLoading()
+        val (start, end) = OwnerValidator.dayBoundsMillis(selectedDateMillis)
+        repository.getRentalsForDateRange(start, end)
+            .addOnSuccessListener { showReport(it, start, end) }
+            .addOnFailureListener { showError(it.localizedMessage) }
+    }
+
+    private fun showLoading() {
+        binding.progress.isVisible = true
+        binding.groupError.isVisible = false
+        binding.tvEmpty.isVisible = false
+        binding.rvRentals.isVisible = false
+    }
+
+    private fun showReport(rentals: List<Rental>, start: Long, end: Long) {
+        val rented = rentals.filter { it.rentDate in start until end }
+        val returned = rentals.count {
+            val date = it.returnDate
+            date != null && date in start until end
         }
+        binding.progress.isVisible = false
+        binding.cardSummary.isVisible = true
+        binding.tvRentedCount.text = rented.size.toString()
+        binding.tvReturnedCount.text = returned.toString()
+        binding.tvRevenue.text = formatPrice(rented.sumOf { it.totalCost })
+        binding.tvEmpty.isVisible = rentals.isEmpty()
+        binding.rvRentals.isVisible = rentals.isNotEmpty()
+        adapter.submitList(rentals)
+    }
+
+    private fun showError(message: String?) {
+        binding.progress.isVisible = false
+        binding.cardSummary.isVisible = false
+        binding.groupError.isVisible = true
+        binding.tvError.text = message ?: getString(R.string.owner_error_report)
     }
 
     private fun confirmMarkReturned(rental: Rental) {
@@ -127,18 +145,24 @@ class OwnerReportActivity : AppCompatActivity() {
             .setMessage(R.string.owner_mark_returned_message)
             .setNegativeButton(R.string.owner_cancel, null)
             .setPositiveButton(R.string.owner_mark_returned) { _, _ ->
-                viewModel.markReturned(rental.id)
+                markReturned(rental.id)
             }
             .show()
     }
 
-    private fun handleReturnEvent(event: ReturnActionEvent?) {
-        if (event == null) return
-        val message = when (event) {
-            ReturnActionEvent.Returned -> getString(R.string.owner_marked_returned)
-            is ReturnActionEvent.Failed -> event.message ?: getString(R.string.owner_error_action)
-        }
+    // Puts the items back in stock, then reloads the report.
+    private fun markReturned(rentalId: String) {
+        repository.markReturned(rentalId)
+            .addOnSuccessListener {
+                showMessage(getString(R.string.owner_marked_returned))
+                loadReport()
+            }
+            .addOnFailureListener {
+                showMessage(it.localizedMessage ?: getString(R.string.owner_error_action))
+            }
+    }
+
+    private fun showMessage(message: String) {
         Snackbar.make(binding.root, message, Snackbar.LENGTH_SHORT).show()
-        viewModel.clearReturnEvent()
     }
 }
