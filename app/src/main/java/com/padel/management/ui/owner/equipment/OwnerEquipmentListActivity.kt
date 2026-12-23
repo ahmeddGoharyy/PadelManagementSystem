@@ -27,6 +27,7 @@ import com.padel.management.ui.player.applySystemBarInsets
 class OwnerEquipmentListActivity : AppCompatActivity() {
 
     companion object {
+        // Builds the message that opens this screen.
         fun intent(context: Context): Intent = Intent(context, OwnerEquipmentListActivity::class.java)
     }
 
@@ -44,6 +45,7 @@ class OwnerEquipmentListActivity : AppCompatActivity() {
     )
     private var renderedCategoryIds: List<String> = emptyList()
 
+    // Sets up the screen, the list and the buttons.
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge(statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT))
@@ -68,6 +70,7 @@ class OwnerEquipmentListActivity : AppCompatActivity() {
         }
     }
 
+    // Reloads the list every time the screen appears.
     override fun onResume() {
         super.onResume()
         loadData()
@@ -90,6 +93,7 @@ class OwnerEquipmentListActivity : AppCompatActivity() {
             .addOnFailureListener { showError(it.localizedMessage) }
     }
 
+    // Shows the spinner while data is loading.
     private fun showLoading() {
         binding.progress.isVisible = true
         binding.groupError.isVisible = false
@@ -111,6 +115,7 @@ class OwnerEquipmentListActivity : AppCompatActivity() {
         adapter.submitEquipment(equipment, allCategories.associate { it.id to it.name })
     }
 
+    // Shows the error area with a message.
     private fun showError(message: String?) {
         showLoading()
         binding.progress.isVisible = false
@@ -118,11 +123,13 @@ class OwnerEquipmentListActivity : AppCompatActivity() {
         binding.tvError.text = message ?: getString(R.string.owner_error_equipment)
     }
 
+    // Remembers the chosen category filter and updates the list.
     private fun selectCategory(categoryId: String?) {
         selectedCategoryId = categoryId
         showList()
     }
 
+    // Builds the filter buttons: All plus one per category.
     private fun renderCategoryChips(categories: List<Category>, selectedId: String?) {
         val ids = categories.map { it.id }
         if (ids == renderedCategoryIds) return
@@ -143,6 +150,7 @@ class OwnerEquipmentListActivity : AppCompatActivity() {
         }
     }
 
+    // Creates one filter button.
     private fun createFilterChip(label: String, checked: Boolean, onSelect: () -> Unit): Chip {
         return Chip(this).apply {
             id = View.generateViewId()
@@ -153,6 +161,7 @@ class OwnerEquipmentListActivity : AppCompatActivity() {
         }
     }
 
+    // Deletes an item, then reloads the list or shows why it failed.
     private fun deleteEquipment(equipmentId: String) {
         if (!isOnline()) {
             showMessage(getString(R.string.owner_error_offline))
@@ -168,10 +177,12 @@ class OwnerEquipmentListActivity : AppCompatActivity() {
             }
     }
 
+    // Shows a short message at the bottom of the screen.
     private fun showMessage(message: String) {
         Snackbar.make(binding.root, message, Snackbar.LENGTH_LONG).show()
     }
 
+    // Asks "are you sure?" before deleting an item.
     private fun confirmDelete(equipment: Equipment) {
         MaterialAlertDialogBuilder(this)
             .setTitle(R.string.owner_delete_equipment_title)

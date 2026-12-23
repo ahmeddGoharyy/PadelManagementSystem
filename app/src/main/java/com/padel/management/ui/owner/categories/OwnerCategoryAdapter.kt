@@ -16,6 +16,7 @@ class OwnerCategoryAdapter(
     private val onDelete: (Category) -> Unit
 ) : ListAdapter<Category, OwnerCategoryAdapter.ViewHolder>(DIFF) {
 
+    // Creates one empty row.
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
         val binding = ItemOwnerCategoryBinding.inflate(
             LayoutInflater.from(parent.context),
@@ -25,6 +26,7 @@ class OwnerCategoryAdapter(
         return ViewHolder(binding)
     }
 
+    // Puts the category at this position into a row.
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
         holder.bind(getItem(position))
     }
@@ -33,6 +35,7 @@ class OwnerCategoryAdapter(
         private val binding: ItemOwnerCategoryBinding
     ) : RecyclerView.ViewHolder(binding.root) {
 
+        // Fills the row and connects its Edit and Delete buttons.
         fun bind(category: Category) {
             val context = binding.root.context
             binding.tvIcon.text = categoryIcon(category.name.ifBlank { category.id })
@@ -48,9 +51,11 @@ class OwnerCategoryAdapter(
 
     companion object {
         private val DIFF = object : DiffUtil.ItemCallback<Category>() {
+            // Checks whether two rows are the same category.
             override fun areItemsTheSame(oldItem: Category, newItem: Category): Boolean =
                 oldItem.id == newItem.id
 
+            // Checks whether a category's details stayed the same.
             override fun areContentsTheSame(oldItem: Category, newItem: Category): Boolean =
                 oldItem == newItem
         }

@@ -28,6 +28,7 @@ import com.padel.management.ui.player.applySystemBarInsets
 class OwnerDashboardActivity : AppCompatActivity() {
 
     companion object {
+        // Builds the message that opens this screen.
         fun intent(context: Context): Intent = Intent(context, OwnerDashboardActivity::class.java)
     }
 
@@ -36,6 +37,7 @@ class OwnerDashboardActivity : AppCompatActivity() {
     // The helper class that reads and writes the owner's data in Firebase.
     private val repository = OwnerRepository()
 
+    // Sets up the screen and says what each button and card does.
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge(statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT))
@@ -61,6 +63,7 @@ class OwnerDashboardActivity : AppCompatActivity() {
         }
     }
 
+    // Reloads the numbers every time the screen appears.
     override fun onResume() {
         super.onResume()
         loadSummary()
@@ -80,11 +83,13 @@ class OwnerDashboardActivity : AppCompatActivity() {
             .addOnFailureListener { showError(it.localizedMessage) }
     }
 
+    // Adds the top menu that holds Log out.
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
         menuInflater.inflate(R.menu.menu_auth_logout, menu)
         return true
     }
 
+    // Runs when a menu item is pressed.
     override fun onOptionsItemSelected(item: MenuItem): Boolean = when (item.itemId) {
         R.id.action_logout -> {
             confirmLogout()
@@ -93,11 +98,13 @@ class OwnerDashboardActivity : AppCompatActivity() {
         else -> super.onOptionsItemSelected(item)
     }
 
+    // Shows or hides the spinner and hides any old error.
     private fun showLoading(loading: Boolean) {
         binding.progress.isVisible = loading
         binding.groupError.isVisible = false
     }
 
+    // Writes the four totals on the screen.
     private fun showSummary(categories: List<Category>, equipment: List<Equipment>, rentals: List<Rental>) {
         showLoading(false)
         binding.tvCategoriesCount.text = categories.size.toString()
@@ -106,6 +113,7 @@ class OwnerDashboardActivity : AppCompatActivity() {
         binding.tvAvailableUnits.text = equipment.sumOf { it.availableQuantity }.toString()
     }
 
+    // Shows the error area with a message.
     private fun showError(message: String?) {
         showLoading(false)
         binding.groupError.isVisible = true

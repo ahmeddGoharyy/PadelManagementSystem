@@ -11,6 +11,7 @@ fun ViewOwnerPhotoPickerBinding.setUp(onChoose: () -> Unit, onRemove: () -> Unit
     btnRemovePhoto.setOnClickListener { onRemove() }
 }
 
+// Shows the photo, or the "Add a photo" area when there is none.
 fun ViewOwnerPhotoPickerBinding.showPhoto(imageUrl: String) {
     Photos.show(imageUrl, ivPhoto, groupNoPhoto)
     groupPhotoActions.isVisible = imageUrl.isNotBlank()

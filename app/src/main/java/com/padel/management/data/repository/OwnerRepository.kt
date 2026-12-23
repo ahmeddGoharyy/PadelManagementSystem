@@ -20,6 +20,7 @@ class OwnerRepository(
     private val transactions: RentalTransactions = RentalTransactions(db)
 ) {
 
+    // Reads all categories, sorted by name.
     fun getCategories(): Task<List<Category>> =
         db.collection(Constants.CATEGORIES)
             .orderBy("name")
@@ -28,6 +29,7 @@ class OwnerRepository(
                 Tasks.forResult(snapshot.toObjects(Category::class.java))
             }
 
+    // Saves a new category if its name is not already used.
     fun addCategory(name: String, imageUrl: String = ""): Task<Category> {
         val cleanName = name.trim()
         if (cleanName.isEmpty()) {
@@ -44,6 +46,7 @@ class OwnerRepository(
         }
     }
 
+    // Changes a category if the new name is not already used.
     fun updateCategory(categoryId: String, name: String, imageUrl: String = ""): Task<Category> {
         val cleanName = name.trim()
         if (categoryId.isBlank() || cleanName.isEmpty()) {
@@ -84,6 +87,7 @@ class OwnerRepository(
             if (problem != null) Tasks.forException(IllegalStateException(problem)) else Tasks.forResult(Unit)
         }
 
+    // Deletes a category only when it has no equipment.
     fun deleteCategory(categoryId: String): Task<Void> {
         if (categoryId.isBlank()) {
             return Tasks.forException(IllegalArgumentException("Category id is required"))
@@ -105,6 +109,7 @@ class OwnerRepository(
             }
     }
 
+    // Reads all equipment, sorted by name.
     fun getAllEquipment(): Task<List<Equipment>> =
         db.collection(Constants.EQUIPMENT)
             .orderBy("nameLower")
@@ -113,6 +118,7 @@ class OwnerRepository(
                 Tasks.forResult(snapshot.toObjects(Equipment::class.java))
             }
 
+    // Reads the equipment of one category.
     fun getEquipmentByCategory(categoryId: String): Task<List<Equipment>> =
         db.collection(Constants.EQUIPMENT)
             .whereEqualTo("categoryId", categoryId)
@@ -122,6 +128,7 @@ class OwnerRepository(
                 Tasks.forResult(snapshot.toObjects(Equipment::class.java))
             }
 
+    // Reads one item by its id, or nothing if it is missing.
     fun getEquipment(equipmentId: String): Task<Equipment?> =
         db.collection(Constants.EQUIPMENT)
             .document(equipmentId)
@@ -130,6 +137,7 @@ class OwnerRepository(
                 Tasks.forResult(snapshot.toObject(Equipment::class.java))
             }
 
+    // Saves a new item after checking for duplicates.
     fun addEquipment(
         name: String,
         categoryId: String,
@@ -168,6 +176,7 @@ class OwnerRepository(
         }
     }
 
+    // Updates an item without losing rentals made during editing.
     fun updateEquipment(
         equipmentId: String,
         name: String,
@@ -209,6 +218,7 @@ class OwnerRepository(
         }
     }
 
+    // Deletes an item only when it is not in an active rental.
     fun deleteEquipment(equipmentId: String): Task<Void> {
         if (equipmentId.isBlank()) {
             return Tasks.forException(IllegalArgumentException("Equipment id is required"))
@@ -229,6 +239,7 @@ class OwnerRepository(
         }
     }
 
+    // Reads the rentals that are not returned yet, newest first.
     fun getActiveRentals(): Task<List<Rental>> =
         db.collection(Constants.RENTALS)
             .whereEqualTo("status", RentalStatus.RENTED)
@@ -271,6 +282,7 @@ class OwnerRepository(
             }
     }
 
+    // Marks a rental as returned and puts the stock back.
     fun markReturned(rentalId: String): Task<Unit> =
         try {
             transactions.markReturned(rentalId)

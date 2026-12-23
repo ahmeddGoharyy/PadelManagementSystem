@@ -35,8 +35,10 @@ class AddEditEquipmentActivity : AppCompatActivity() {
     companion object {
         private const val EXTRA_EQUIPMENT_ID = "extra_equipment_id"
 
+        // Opens this screen to add a new item.
         fun addIntent(context: Context): Intent = Intent(context, AddEditEquipmentActivity::class.java)
 
+        // Opens this screen to edit the item with this id.
         fun editIntent(context: Context, equipmentId: String): Intent =
             Intent(context, AddEditEquipmentActivity::class.java)
                 .putExtra(EXTRA_EQUIPMENT_ID, equipmentId)
@@ -58,6 +60,7 @@ class AddEditEquipmentActivity : AppCompatActivity() {
         if (uri != null) usePhoto(uri)
     }
 
+    // Sets up the form and its buttons, then loads the data.
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge(statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT))
@@ -99,6 +102,7 @@ class AddEditEquipmentActivity : AppCompatActivity() {
         load()
     }
 
+    // Turns the chosen photo into text and shows it.
     private fun usePhoto(uri: Uri) {
         binding.photo.progressPhoto.isVisible = true
         binding.btnSave.isEnabled = false
@@ -136,12 +140,14 @@ class AddEditEquipmentActivity : AppCompatActivity() {
             .addOnFailureListener { showLoadError(it.localizedMessage) }
     }
 
+    // Shows the spinner while data is loading.
     private fun showLoading() {
         binding.progressLoad.isVisible = true
         binding.groupError.isVisible = false
         binding.groupForm.isVisible = false
     }
 
+    // Shows an error instead of the form.
     private fun showLoadError(message: String?) {
         binding.progressLoad.isVisible = false
         binding.groupForm.isVisible = false
@@ -162,6 +168,7 @@ class AddEditEquipmentActivity : AppCompatActivity() {
         populateFields(equipment)
     }
 
+    // Puts the category names in the dropdown and remembers the chosen one.
     private fun bindCategoryDropdown(list: List<Category>) {
         val names = list.map { it.name }
         val adapter = ArrayAdapter(this, android.R.layout.simple_list_item_1, names)
@@ -172,6 +179,7 @@ class AddEditEquipmentActivity : AppCompatActivity() {
         }
     }
 
+    // Fills the form: default category when adding, old values when editing.
     private fun populateFields(equipment: Equipment?) {
         if (equipment == null) {
             if (categories.isNotEmpty() && selectedCategoryId.isBlank()) {
@@ -195,6 +203,7 @@ class AddEditEquipmentActivity : AppCompatActivity() {
         }
     }
 
+    // Checks every field and saves only if all are valid.
     private fun submitForm() {
         val name = binding.etName.text?.toString().orEmpty()
         val priceText = binding.etPrice.text?.toString().orEmpty()
@@ -280,6 +289,7 @@ class AddEditEquipmentActivity : AppCompatActivity() {
             }
     }
 
+    // Locks the Save button and shows progress while saving.
     private fun showSaving(saving: Boolean) {
         binding.btnSave.isEnabled = !saving
         binding.progressSave.isVisible = saving

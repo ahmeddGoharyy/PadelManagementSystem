@@ -35,6 +35,7 @@ import com.padel.management.ui.player.applySystemBarInsets
 class OwnerCategoriesActivity : AppCompatActivity() {
 
     companion object {
+        // Builds the message that opens this screen.
         fun intent(context: Context): Intent = Intent(context, OwnerCategoriesActivity::class.java)
     }
 
@@ -53,6 +54,7 @@ class OwnerCategoriesActivity : AppCompatActivity() {
         if (uri != null) onPhotoPicked?.invoke(uri)
     }
 
+    // Sets up the screen, the list and the buttons, then loads the categories.
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge(statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT))
@@ -108,10 +110,12 @@ class OwnerCategoriesActivity : AppCompatActivity() {
         }
     }
 
+    // Shows a short message at the bottom of the screen.
     private fun showMessage(message: String) {
         Snackbar.make(binding.root, message, Snackbar.LENGTH_LONG).show()
     }
 
+    // Opens the Add box, or the Edit box when a category is given.
     private fun showCategoryDialog(existing: Category?) {
         val dialogBinding = DialogOwnerCategoryBinding.inflate(layoutInflater)
         val photo = dialogBinding.photo
@@ -181,6 +185,7 @@ class OwnerCategoriesActivity : AppCompatActivity() {
         dialog.show()
     }
 
+    // Asks "are you sure?" before deleting a category.
     private fun confirmDelete(category: Category) {
         MaterialAlertDialogBuilder(this)
             .setTitle(R.string.owner_delete_category_title)

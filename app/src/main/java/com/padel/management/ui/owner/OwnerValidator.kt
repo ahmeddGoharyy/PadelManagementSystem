@@ -8,6 +8,7 @@ import java.util.TimeZone
 /** Input checks and date range helpers for the owner screens. */
 object OwnerValidator {
 
+    // A name must not be empty.
     fun isValidName(name: String): Boolean = name.trim().isNotEmpty()
 
     /** True when another category (not [categoryId]) already uses [name], ignoring capital letters. */
@@ -38,13 +39,16 @@ object OwnerValidator {
         return if (sameName) "This category already has an item with this name" else null
     }
 
+    // A category must be chosen.
     fun isValidCategoryId(categoryId: String): Boolean = categoryId.isNotBlank()
 
+    // Turns text into a price of 0 or more, or null if it is wrong.
     fun parsePrice(text: String): Double? {
         val value = text.trim().toDoubleOrNull() ?: return null
         return if (value.isFinite() && value >= 0.0) value else null
     }
 
+    // Turns text into a whole quantity of 0 or more, or null if it is wrong.
     fun parseQuantity(text: String): Int? {
         val value = text.trim().toIntOrNull() ?: return null
         return if (value >= 0) value else null

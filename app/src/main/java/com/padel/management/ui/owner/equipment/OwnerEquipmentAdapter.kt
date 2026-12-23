@@ -21,11 +21,13 @@ class OwnerEquipmentAdapter(
 
     private var categoryNames: Map<String, String> = emptyMap()
 
+    // Gives the adapter a new list and the category names.
     fun submitEquipment(items: List<Equipment>, categoryNamesById: Map<String, String>) {
         categoryNames = categoryNamesById
         submitList(items)
     }
 
+    // Creates one empty row.
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
         val binding = ItemOwnerEquipmentBinding.inflate(
             LayoutInflater.from(parent.context),
@@ -35,6 +37,7 @@ class OwnerEquipmentAdapter(
         return ViewHolder(binding)
     }
 
+    // Puts the item at this position into a row.
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
         holder.bind(getItem(position))
     }
@@ -43,6 +46,7 @@ class OwnerEquipmentAdapter(
         private val binding: ItemOwnerEquipmentBinding
     ) : RecyclerView.ViewHolder(binding.root) {
 
+        // Fills the row and connects its Edit and Delete buttons.
         fun bind(item: Equipment) {
             val context = binding.root.context
             val categoryName = categoryNames[item.categoryId] ?: item.categoryId
@@ -84,9 +88,11 @@ class OwnerEquipmentAdapter(
 
     companion object {
         private val DIFF = object : DiffUtil.ItemCallback<Equipment>() {
+            // Checks whether two rows are the same item.
             override fun areItemsTheSame(oldItem: Equipment, newItem: Equipment): Boolean =
                 oldItem.id == newItem.id
 
+            // Checks whether an item's details stayed the same.
             override fun areContentsTheSame(oldItem: Equipment, newItem: Equipment): Boolean =
                 oldItem == newItem
         }
